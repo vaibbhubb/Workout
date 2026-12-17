@@ -1,0 +1,30 @@
+name = "workout"
+main = "src/worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+preview_urls = false
+
+[vars]
+FRONT_DOOR_ORIGIN = "https://workout.example.com"
+
+[observability]
+enabled = false
+
+[observability.logs]
+enabled = false
+invocation_logs = false
+
+[ai]
+binding = "AI"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "workout-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "migrations"

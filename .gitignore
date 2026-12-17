@@ -1,0 +1,17 @@
+.signing/
+**/build/
+**/dist/
+node_modules/
+.wrangler/
+.vercel/
+.dev.vars*
+.env*
+*.jks
+*.keystore
+*.apk
+*.idsig
+*.db
+*.sqlite*
+local.properties
+
+.signing

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "https://your-workout-worker.example.com/"
+    },
+    {
+      "source": "/:path*",
+      "destination": "https://your-workout-worker.example.com/:path*"
+    }
+  ]
+}
