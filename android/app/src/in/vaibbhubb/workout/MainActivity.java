@@ -202,7 +202,7 @@ public class MainActivity extends Activity {
         LinearLayout chips=row();
         for(int i=0;i<SHORT_DAYS.length;i++){
             final int d=i;
-            TextView chip=button(SHORT_DAYS[i],d==day,()->{day=d;show();});
+            TextView chip=button(SHORT_DAYS[i],d==day,()->{sessionDate=DailyExerciseChoices.dateInSameWeek(sessionDate,d);day=d;show();});
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(61),dp(46));lp.setMargins(0,0,dp(7),0);
             chips.addView(chip,lp);
         }
@@ -224,6 +224,9 @@ public class MainActivity extends Activity {
         if(tl!=null){
             add(dayCard,label(tl.optString("warmup")+"  ·  "+tl.optString("lifting")+"  ·  "+tl.optString("finisher"),13,ACID,false),0);
         }
+        currentSession=loadSession(sessionDate);
+        showExerciseChoices();
+        add(content,kicker("SUGGESTED ROUTINE"),6);
         JSONArray es=d.optJSONArray("exercises");
         if(es!=null)for(int i=0;i<es.length();i++){
             JSONObject ex=es.optJSONObject(i);if(ex==null)continue;
@@ -274,7 +277,7 @@ public class MainActivity extends Activity {
         heading("01  /  TRAIN","Gym session","Choose exercises, then tick every set you actually finish.");
         LinearLayout links=row();
         equal(links,button("‹ Routine",false,()->{showingSession=false;show();}));
-        equal(links,button(sessionDate.format(DISPLAY),false,()->pickDate(sessionDate,d->{sessionDate=d;day=d.getDayOfWeek().getValue()-1;show();})));
+        equal(links,button(sessionDate.format(DISPLAY),false,()->pickDate(sessionDate,d->{sessionDate=d;day=DailyExerciseChoices.weekday(d);show();})));
         add(content,links,11);
         LinearLayout progress=card(content);
         add(progress,kicker("SESSION PROGRESS"),5);
@@ -294,14 +297,14 @@ public class MainActivity extends Activity {
         LinearLayout planned=card(content);
         add(planned,kicker("BUILD YOUR SESSION"),4);
         JSONObject selected=routine.optJSONObject(DAYS[day]);
-        String title=selected==null?"Full exercise library":selected.optString("dayTitle");
+        String title=selected==null?"Rest day":selected.optString("dayTitle");
         add(planned,label(title,18,WHITE,true),5);
-        add(planned,label("Start with 3–4 suggestions, or pick from relevant muscle groups (up to "+SessionPlan.MAX_EXERCISES+").",13,MUTED,false),8);
+        add(planned,label("Start with 3–4 suggestions, or pick from the daily exercise list (up to "+SessionPlan.MAX_EXERCISES+").",13,MUTED,false),8);
         LinearLayout presets=row();
         equal(presets,button("Suggest 3",false,()->fillSession(3)));
         equal(presets,button("Suggest 4",false,()->fillSession(4)));
-        add(planned,presets,8);
-        add(planned,button("＋ Browse muscle groups",true,this::chooseSessionGroup),0);
+        if(!DailyExerciseChoices.forDay(day).isEmpty())add(planned,presets,8);
+        else add(planned,label("This is a rest day. Existing drafts are kept, but there is no suggested workout.",13,MUTED,false),0);
         for(SessionPlan.Slot slot:currentSession.slots){
             LinearLayout box=card(content);
             int order=currentSession.slots.indexOf(slot)+1;
@@ -350,6 +353,7 @@ public class MainActivity extends Activity {
                 .setNegativeButton("Keep draft",null).setPositiveButton("Clear",(d,w)->{
                     currentSession=SessionPlan.blank(sessionDate);if(storeSession())show();
                 }).show()),3);
+        showExerciseChoices();
         renderSessionProgress(false);
     }
     private void renderSessionProgress(boolean celebrate){
@@ -394,53 +398,72 @@ public class MainActivity extends Activity {
                 .setPositiveButton("Remove",(d,w)->remove.run()).show();
         }else remove.run();
     }
-    private java.util.LinkedHashSet<String> sessionCatalog(){
-        java.util.LinkedHashSet<String> names=new java.util.LinkedHashSet<>();
-        appendRoutineNames(names,day);
-        for(SessionCatalog.Group group:SessionCatalog.forDay(day))
-            java.util.Collections.addAll(names,group.exercises);
-        return names;
-    }
-    private void appendRoutineNames(java.util.Set<String> names,int dayIndex){
-        JSONObject d=routine.optJSONObject(DAYS[dayIndex]);if(d==null)return;
-        JSONArray exercises=d.optJSONArray("exercises");if(exercises==null)return;
-        for(int i=0;i<exercises.length();i++){
-            JSONObject exercise=exercises.optJSONObject(i);
-            if(exercise!=null&&tutorialLinks.has(exercise.optString("name")))names.add(exercise.optString("name"));
-        }
-    }
     private void fillSession(int n){
         if(currentSession.slots.size()>=n){notice("You already have "+currentSession.slots.size()+" exercises.");return;}
         try{
-            for(String name:sessionCatalog()){
+            for(String name:DailyExerciseChoices.forDay(day)){
                 if(currentSession.slots.size()>=n)break;
                 if(!currentSession.contains(name))currentSession.add(name);
             }
             if(storeSession())redrawSession();
         }catch(Exception e){notice("Could not add suggestions.");}
     }
-    private void chooseSessionGroup(){
-        if(currentSession.slots.size()>=SessionPlan.MAX_EXERCISES){
-            notice("This session already has "+SessionPlan.MAX_EXERCISES+" exercises.");return;
+    private void showExerciseChoices(){
+        List<String> choices=DailyExerciseChoices.forDay(day);
+        if(choices.isEmpty())return;
+        LinearLayout picker=card(content);
+        add(picker,label("Choose your exercises",20,WHITE,true),5);
+        add(picker,label(choices.size()+" options · "+sessionDate.format(DISPLAY),14,ACID,true),5);
+        add(picker,label("Pick whichever work for you. 3–4 is a starting point, not a requirement. Nothing goes into History until you save checked sets.",14,MUTED,false),8);
+        add(picker,label(currentSession.slots.size()+" selected",14,ACID,true),5);
+        if(!showingSession){
+            TextView next=button("Continue to sets",true,()->{showingSession=true;show();});
+            add(picker,next,9);
         }
-        java.util.ArrayList<String> labels=new java.util.ArrayList<>();
-        java.util.ArrayList<String[]> lists=new java.util.ArrayList<>();
-        java.util.LinkedHashSet<String> primary=new java.util.LinkedHashSet<>();appendRoutineNames(primary,day);
-        if(!primary.isEmpty()){labels.add("Original routine");lists.add(primary.toArray(new String[0]));}
-        for(SessionCatalog.Group group:SessionCatalog.forDay(day)){labels.add(group.title);lists.add(group.exercises);}
-        new AlertDialog.Builder(this).setTitle("Choose a muscle group")
-            .setItems(labels.toArray(new String[0]),(d,index)->chooseSessionExercise(labels.get(index),lists.get(index)))
-            .setNegativeButton("Cancel",null).show();
+        for(String name:choices){
+            SessionPlan.Slot existing=null;
+            for(SessionPlan.Slot slot:currentSession.slots)if(name.equals(slot.title)){existing=slot;break;}
+            final SessionPlan.Slot chosen=existing;
+            LinearLayout choice=row();
+            LinearLayout heading=column();
+            TextView title=label(name,16,WHITE,true);
+            add(heading,title,0);
+            JSONObject form=findExerciseGuide(name);
+            String video=tutorialLinks.optString(name);
+            TextView guideButton=button(form!=null?"Form photos":video.matches("[A-Za-z0-9_-]{11}")?"Form video":"Find form video",
+                false,()->{if(form!=null)guide(form);else openVideo(name,video);});
+            guideButton.setContentDescription("Form guide for "+name);
+            add(heading,guideButton,0);
+            LinearLayout.LayoutParams labelWidth=new LinearLayout.LayoutParams(0,WRAP,1);
+            labelWidth.rightMargin=dp(8);choice.addView(heading,labelWidth);
+            TextView toggle=button(chosen==null?"＋ Add":"✓ Added",chosen==null,()->{
+                if(chosen!=null){removeSessionExercise(chosen);return;}
+                try{
+                    if(currentSession.contains(name))return;
+                    currentSession.add(name);
+                    if(storeSession())redrawSession();
+                    else currentSession=loadSession(sessionDate);
+                }catch(Exception e){notice(e.getMessage());}
+            });
+            toggle.setSelected(chosen!=null);
+            toggle.setContentDescription(chosen==null?"Add "+name:"Remove "+name+" from draft");
+            choice.addView(toggle,new LinearLayout.LayoutParams(dp(91),WRAP));
+            add(picker,choice,10);
+        }
+        if(!showingSession)add(picker,button("Continue to sets",true,()->{showingSession=true;show();}),0);
     }
-    private void chooseSessionExercise(String group,String[] choices){
-        java.util.ArrayList<String> names=new java.util.ArrayList<>();
-        for(String name:choices)if(!currentSession.contains(name))names.add(name);
-        if(names.isEmpty()){notice("You've already selected the exercises in "+group+".");return;}
-        new AlertDialog.Builder(this).setTitle(group)
-            .setItems(names.toArray(new String[0]),(d,index)->{
-                try{currentSession.add(names.get(index));if(storeSession())redrawSession();}
-                catch(Exception e){notice(e.getMessage());}
-            }).setNegativeButton("Back to groups",(d,w)->chooseSessionGroup()).show();
+    private JSONObject findExerciseGuide(String name){
+        for(String key:DAYS){
+            JSONObject routineDay=routine.optJSONObject(key);
+            if(routineDay==null)continue;
+            JSONArray exercises=routineDay.optJSONArray("exercises");
+            if(exercises==null)continue;
+            for(int i=0;i<exercises.length();i++){
+                JSONObject exercise=exercises.optJSONObject(i);
+                if(exercise!=null&&name.equals(exercise.optString("name"))&&exercise.has("img"))return exercise;
+            }
+        }
+        return null;
     }
     private void finishSession(){
         try{
@@ -1256,3 +1279,4 @@ public class MainActivity extends Activity {
         while((n=in.read(buffer))!=-1){if(out.size()+n>max)throw new IOException("Asset too large");out.write(buffer,0,n);}return out.toByteArray();
     }
 }
+

@@ -93,6 +93,29 @@ public final class SyncChecks {
         same(SessionCatalog.forDay(2)[1].title,"Legs · hamstrings");
         assert_(java.util.Arrays.asList(SessionCatalog.forDay(0)[0].exercises).contains("Machine Chest Press"));
         assert_(!java.util.Arrays.asList(SessionCatalog.forDay(0)[0].exercises).contains("Wide-Grip Lat Pulldown"));
+        for(int day=0;day<6;day++){
+            java.util.List<String> opts=DailyExerciseChoices.forDay(day);
+            same(opts.size(),12);
+            same(new java.util.HashSet<>(opts).size(),12);
+        }
+        same(DailyExerciseChoices.forDay(6).size(),0);
+        same(DailyExerciseChoices.dateInSameWeek(mon.plusDays(4),0),mon);
+        same(DailyExerciseChoices.dateInSameWeek(mon.plusDays(6),3),mon.plusDays(3));
+        java.util.List<String> push=DailyExerciseChoices.forDay(3);
+        assert_(push.contains("Incline Barbell Bench Press"));
+        assert_(!push.contains("Wide-Grip Lat Pulldown"));
+        java.util.List<String> legs=DailyExerciseChoices.forDay(2);
+        assert_(legs.contains("Seated Leg Curl")&&legs.contains("Barbell Hip Thrust")&&legs.contains("Seated Calf Raise"));
+        SessionPlan customChoices=SessionPlan.blank(mon.plusDays(3));
+        for(String name:push)customChoices.add(name);
+        same(customChoices.slots.size(),12);
+        customChoices.slots.get(1).reps="10";
+        customChoices.slots.get(1).toggle(0,true);
+        SessionPlan reopened=SessionPlan.restore(customChoices.encode(),mon.plusDays(3));
+        same(reopened.slots.size(),12);
+        same(reopened.ledgerEntries().length(),1);
+        same(reopened.ledgerEntries().getJSONObject(0).getInt("sets"),1);
+        same(reopened.ledgerEntries().getJSONObject(0).getString("title"),push.get(1));
         if(args.length>0&&"fixture".equals(args[0]))
             System.out.println(new JSONObject().put("records",encoded));
         else if(args.length>1&&"verify-web".equals(args[0])){

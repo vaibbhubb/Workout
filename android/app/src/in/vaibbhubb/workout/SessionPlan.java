@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.UUID;
 
 final class SessionPlan {
-    static final int MAX_EXERCISES=8;
+    static final int MAX_EXERCISES=12;
     final String id;
     final LocalDate date;
     final ArrayList<Slot> slots=new ArrayList<>();
