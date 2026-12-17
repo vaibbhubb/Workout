@@ -4,8 +4,8 @@
 
 | Get the app | Visit the website | Read the workout guide |
 | :--- | :--- | :--- |
-| **[Download the Android APK](https://github.com/vaibbhubb/Workout/releases/download/v1.5.1/Workout-1.5.1.apk)** | **[Open workout.vaibbhubb.in](https://workout.vaibbhubb.in/)** | **[Open the public workout guide](https://vaibbhubb.in/w/)** |
-| Android 8.0+. [Release and install instructions](https://github.com/vaibbhubb/Workout/releases/tag/v1.5.1). | Private dashboard. An access token is required to see logs. | No sign-in. See the training plan and exercise guides. |
+| **[Download the Android APK](https://github.com/vaibbhubb/Workout/releases/download/v1.6.0/Workout-1.6.0.apk)** | **[Open workout.vaibbhubb.in](https://workout.vaibbhubb.in/)** | **[Open the public workout guide](https://vaibbhubb.in/w/)** |
+| Android 8.0+. [Release and install instructions](https://github.com/vaibbhubb/Workout/releases/tag/v1.6.0). | Private dashboard. An access token is required to see logs. | No sign-in. See the training plan and exercise guides. |
 
 ## See it in action
 
@@ -36,7 +36,7 @@ Each newly saved set has its own record. Two sets of 10 and 12 at 20 kg total 44
 
 ## Sync and recovery
 
-Enable Private website & cloud sync with the HTTPS origin and the personal access token. History shows phone-only mode or the most recent sync result. In Android 1.5.1 only History → Sync now exchanges logs. Web clients use Refresh log. There is no continuous background connection.
+Enable Private website & cloud sync with the HTTPS origin and the personal access token. History shows phone-only mode or the most recent sync result. In Android 1.5.1 and later, only History → Sync now exchanges logs. Web clients use Refresh log. There is no continuous background connection.
 
 Android reads the remote collection, uploads pending changes in batches of 30 and checks the returned versions. Newer UTC timestamps win per ID. Deletion markers suppress stale copies. Correct device clocks matter. If records appear missing, check the selected date, drafts, History and connection status before editing. Keep app storage intact. Reinstalling after uninstall can lose unsynced records.
 
@@ -66,6 +66,7 @@ This repository contains source code only. Keep your own journal database privat
 
 ## Release history
 
+- 1.6.0 shows 12 exercise choices per training day and adds the offline illustrated Browse by muscles guide.
 - 1.5.1 keeps saves local until Sync now. Optional camera estimates are independent of log sync.
 - 1.5.0 adds per-set entry, upload confirmation, clearer draft status, printable ASCII passphrases and a compact dashboard with cloud counts.
 - 1.4.0 Android and the 1.3 cloud package form the prior baseline.
