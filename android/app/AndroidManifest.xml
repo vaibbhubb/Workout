@@ -12,6 +12,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name="in.vaibbhubb.workout.MuscleBrowserActivity" android:exported="false" />
         <provider android:name=".CaptureProvider" android:authorities="in.vaibbhubb.workout.capture"
           android:exported="false" android:grantUriPermissions="true" />
     </application>

@@ -29,3 +29,10 @@ Download and open **Workout.apk** using your Android device. Android may ask you
 To build, install Android 36.1 SDK, Build Tools 36.0.0, Java 21/JDK, and have `zip` and `openssl`. Set `ANDROID_HOME` and run `tools/build-apk.sh` followed by `tools/verify.sh` (the latter also uses Python/Pillow). The build has no Android app dependencies. The first build generates a private signing key. Keep the original key and password private for in-place upgrades (which preserve logs); a different key cannot replace the existing install. Credentials are never included in the source archive. Use the same application ID and increment version code for each new build.
 
 The routine and hinge diagram were adapted from the owner's [workout page](https://vaibbhubb.in/w/). Guide photos use the pinned [Free Exercise DB](https://github.com/yuhonas/free-exercise-db/tree/1970b4a8326c2e2f65d289aca7f9b7420fddf48e) dataset and bundled license. Do not add private artwork, records, or signing material to the public source.
+
+
+## Offline muscle browser
+
+Open **Workout → Browse by muscles** from the Training screen. It covers 11 major groups with 26 selected exercises, anatomical region illustrations, and enlargeable paired form photos (one hold frame for the plank). This is a reference screen; it does not add exercises to a session or change your logs.
+
+The form photos are from [Free Exercise DB](https://github.com/yuhonas/free-exercise-db/tree/1970b4a8326c2e2f65d289aca7f9b7420fddf48e), pinned to the same revision as the existing Training guides. Files are compressed for offline use; redistribution terms are included in [the bundled Unlicense](app/assets/free-exercise-db-license.txt). The illustrated group silhouettes were drawn for Workout. Run `python android/tests/check-muscle-catalog.py` from the repository root to check the local catalog.

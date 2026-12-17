@@ -198,6 +198,8 @@ public class MainActivity extends Activity {
         equal(trainingActions,button("Plan gym session",true,()->{showingSession=true;show();}));
         equal(trainingActions,button("＋ Log cardio",false,()->cardioDialog(LocalDate.now(),null)));
         add(content,trainingActions,12);
+        add(content,button("Browse by muscles",false,
+            ()->startActivity(new Intent(this,MuscleBrowserActivity.class))),8);
         HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
         LinearLayout chips=row();
         for(int i=0;i<SHORT_DAYS.length;i++){
