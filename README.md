@@ -1,19 +1,24 @@
 # Workout
 
-**Your training log, not another social feed.** Workout is an ad-free Android journal for lifting, cardio, sleep, and meals. Log offline, review your progress, and sync to a private web dashboard only when you choose.
+**Train. Log meals. See your progress.** An ad-free Android workout journal you can use offline.
 
-[**Download Workout for Android**](https://github.com/vaibbhubb/Workout/releases/download/v1.5.1/Workout-1.5.1.apk) · [Release notes and checksum](https://github.com/vaibbhubb/Workout/releases/tag/v1.5.1)
+| Get the app | Visit the website | Read the workout guide |
+| :--- | :--- | :--- |
+| **[Download the Android APK](https://github.com/vaibbhubb/Workout/releases/download/v1.5.1/Workout-1.5.1.apk)** | **[Open workout.vaibbhubb.in](https://workout.vaibbhubb.in/)** | **[Open the public workout guide](https://vaibbhubb.in/w/)** |
+| Android 8.0+. [Release and install instructions](https://github.com/vaibbhubb/Workout/releases/tag/v1.5.1). | Private dashboard. An access token is required to see logs. | No sign-in. See the training plan and exercise guides. |
 
-**Android 8.0+** · No app account required · Optional self-hosted sync
+## See it in action
 
-## What you can do
+| Plan a workout | Log a meal | See your progress |
+| :---: | :---: | :---: |
+| [<img src="docs/screenshots/training.png" width="230" alt="Workout training plan with exercise guides and a Log exercise button">](docs/screenshots/training.png) | [<img src="docs/screenshots/meals.png" width="230" alt="Meal log with a camera option and fields for calories and protein">](docs/screenshots/meals.png) | [<img src="docs/screenshots/progress.png" width="230" alt="Seven-day strength progress chart using sample data">](docs/screenshots/progress.png) |
 
-- **Log the workout you actually did.** Pick from 75 exercises, check off completed sets, and enter a different weight and rep count for each set.
-- **See what changed.** Track lifting volume, cardio, sleep, and meals with daily comparisons and charts. The habit score is for tracking, not medical advice.
-- **Snap, review, save.** With your own estimator configured, get an editable calorie and protein estimate from a food photo. Manual logging works without it.
-- **Keep your data yours.** Records are stored on your phone by default. Optional web sync connects to a server you control and runs only when you tap **Sync now**.
+*Tap any screenshot to enlarge it. The progress chart uses sample data.*
 
-If you're updating Workout, install the APK over the existing app rather than uninstalling first. This protects unsynced entries.
+The app works without a website token for local logging. If you're updating Workout, install the new APK over the old one so you don't lose unsynced entries.
+
+<details>
+<summary>Setup and technical details</summary>
 
 ## Components
 
@@ -72,3 +77,5 @@ Run `bash scripts/check.sh` from a Linux checkout with JDK 21, Node.js 24, curl 
 The integration test creates four exercises with two different sets each in the Android session model, submits them through the Worker's token route, edits a single set using a web session, retries the older upload and merges the result back into the Android model. It asserts all eight sets and both loads survive, the later edit wins and no upload remains pending. Actual phone storage, Android network transport and hosted Cloudflare settings need a separate device test.
 
 GitHub Actions runs the same command on pushes and pull requests. It has read-only repository permissions and no deployment or signing step.
+
+</details>
