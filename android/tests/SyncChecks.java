@@ -93,6 +93,20 @@ public final class SyncChecks {
         same(SessionCatalog.forDay(2)[1].title,"Legs · hamstrings");
         assert_(java.util.Arrays.asList(SessionCatalog.forDay(0)[0].exercises).contains("Machine Chest Press"));
         assert_(!java.util.Arrays.asList(SessionCatalog.forDay(0)[0].exercises).contains("Wide-Grip Lat Pulldown"));
+        SessionCatalog.Group shoulders=SessionCatalog.forDay(3)[0];
+        same(shoulders.title,"Shoulders");
+        same(shoulders.exercises.length,13);
+        same(new java.util.HashSet<>(java.util.Arrays.asList(shoulders.exercises)).size(),13);
+        SessionPlan customShoulders=SessionPlan.blank(mon.plusDays(3));
+        for(String name:new String[]{"Arnold Dumbbell Press","Single-Arm Cable Lateral Raise","Cable Rear Delt Fly"}){
+            assert_(java.util.Arrays.asList(shoulders.exercises).contains(name));
+            SessionPlan.Slot picked=customShoulders.add(name);
+            picked.reps="10";
+            picked.toggle(0,true);
+        }
+        SessionPlan reopened=SessionPlan.restore(customShoulders.encode(),mon.plusDays(3));
+        same(reopened.slots.size(),3);
+        same(reopened.ledgerEntries().length(),3);
         if(args.length>0&&"fixture".equals(args[0]))
             System.out.println(new JSONObject().put("records",encoded));
         else if(args.length>1&&"verify-web".equals(args[0])){
