@@ -1,6 +1,19 @@
 # Workout
 
-A local-first Android workout journal and a private web dashboard for one person. Record a different load and rep count on every set, track cardio and sleep, and review daily meals and training volume.
+**Your training log, not another social feed.** Workout is an ad-free Android journal for lifting, cardio, sleep, and meals. Log offline, review your progress, and sync to a private web dashboard only when you choose.
+
+[**Download Workout for Android**](https://github.com/vaibbhubb/Workout/releases/download/v1.5.1/Workout-1.5.1.apk) · [Release notes and checksum](https://github.com/vaibbhubb/Workout/releases/tag/v1.5.1)
+
+**Android 8.0+** · No app account required · Optional self-hosted sync
+
+## What you can do
+
+- **Log the workout you actually did.** Pick from 75 exercises, check off completed sets, and enter a different weight and rep count for each set.
+- **See what changed.** Track lifting volume, cardio, sleep, and meals with daily comparisons and charts. The habit score is for tracking, not medical advice.
+- **Snap, review, save.** With your own estimator configured, get an editable calorie and protein estimate from a food photo. Manual logging works without it.
+- **Keep your data yours.** Records are stored on your phone by default. Optional web sync connects to a server you control and runs only when you tap **Sync now**.
+
+If you're updating Workout, install the APK over the existing app rather than uninstalling first. This protects unsynced entries.
 
 ## Components
 
