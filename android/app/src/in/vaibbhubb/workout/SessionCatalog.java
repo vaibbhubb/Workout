@@ -14,7 +14,10 @@ final class SessionCatalog {
         "Incline Machine Chest Press","Feet-Elevated Push-Up","Incline Dumbbell Fly");
     private static final Group SHOULDERS=new Group("Shoulders",
         "Seated Dumbbell Shoulder Press","Dumbbell Lateral Raises","Seated Machine Shoulder Press",
-        "Single-Arm Cable Lateral Raise","Standing Dumbbell Shoulder Press","Reverse Pec-Deck Rear Delt Fly");
+        "Single-Arm Cable Lateral Raise","Standing Dumbbell Shoulder Press","Barbell Overhead Press",
+        "Arnold Dumbbell Press","Dumbbell Front Raise","Reverse Pec-Deck Rear Delt Fly",
+        "Rope Face Pulls","Bent-Over Dumbbell Rear Delt Raise","Cable Rear Delt Fly",
+        "Chest-Supported Rear Delt Raise");
     private static final Group TRICEPS=new Group("Triceps",
         "Seated Overhead Dumbbell Triceps Extension","Tricep Rope Pushdown","Bench Dips",
         "Straight-Bar Cable Pressdown","Overhead Cable Triceps Extension","Close-Grip Bench Press");
@@ -52,10 +55,11 @@ final class SessionCatalog {
             case 0:return new Group[]{CHEST,TRICEPS,UPPER_CHEST,SHOULDERS};
             case 1:return new Group[]{LATS,ROWS,REAR,BICEPS};
             case 2:return new Group[]{QUADS,HAMSTRINGS,GLUTES,CALVES};
-            case 3:return new Group[]{UPPER_CHEST,SHOULDERS,TRICEPS,CHEST};
+            case 3:return new Group[]{SHOULDERS,UPPER_CHEST,TRICEPS,CHEST};
             case 4:return new Group[]{ROWS,REAR,BICEPS,LATS};
             case 5:return new Group[]{POSTERIOR,BODYWEIGHT,SHOULDERS,GLUTES};
             default:return new Group[]{BODYWEIGHT,CHEST,ROWS,QUADS,HAMSTRINGS,GLUTES,CALVES,SHOULDERS,TRICEPS,BICEPS};
         }
     }
 }
+
