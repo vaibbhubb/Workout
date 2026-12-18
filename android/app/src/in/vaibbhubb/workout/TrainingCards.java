@@ -155,5 +155,10 @@ final class TrainingCards {
         String title=routineDay.optString("dayTitle","Workout");
         int dash=title.indexOf(" — ");return dash<0?title:title.substring(dash+3);
     }
+    static String focus(int day,JSONObject routineDay){
+        if(day==0)return "Back Width & Biceps";
+        if(day==1)return "Heavy Chest & Triceps";
+        return routineDay.optString("focus");
+    }
     static int totalReps(JSONObject e){return e.has("totalReps")?e.optInt("totalReps"):e.optInt("sets")*e.optInt("reps");}
 }

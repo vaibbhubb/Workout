@@ -229,7 +229,7 @@ public class MainActivity extends Activity {
         add(content,top,4);
         if(routineDay!=null&&trainingCatalog!=null&&trainingCatalog.days.get(day).size()==TrainingCards.COUNT){
             training=new TrainingCards(sessionDate,trainingCatalog.days.get(day),trainingDrafts.optJSONObject(sessionDate.toString()),trainingCatalog);
-            String focus=routineDay.optString("focus");
+            String focus=TrainingCards.focus(day,routineDay);
             if(!focus.isEmpty())add(content,label(focus,13,MUTED,false),5);
             add(content,label("Swipe photos to swap one exercise",12,MUTED,false),4);
             for(int i=0;i<training.cards.size();i++){

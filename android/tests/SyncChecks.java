@@ -66,6 +66,8 @@ public final class SyncChecks {
         same(cards.days.get(1).get(0),"Flat Barbell Bench Press");
         same(TrainingCards.heading(0,new JSONObject().put("dayTitle","Tuesday — Pull A")),"Pull day");
         same(TrainingCards.heading(1,new JSONObject().put("dayTitle","Monday — Push A")),"Push day");
+        same(TrainingCards.focus(0,new JSONObject().put("focus","Back Width & Biceps + Cycling Intervals")),"Back Width & Biceps");
+        same(TrainingCards.focus(1,new JSONObject().put("focus","Heavy Chest & Triceps + Abs & Incline Walk")),"Heavy Chest & Triceps");
         TrainingCards draft=new TrainingCards(date,cards.days.get(1),null,cards);
         TrainingCards.Card first=draft.cards.get(0),second=draft.cards.get(1);
         first.sets=3;first.reps="37";first.kg="20";
