@@ -4,16 +4,16 @@
 
 | Get the app | Visit the website | Read the workout guide |
 | :--- | :--- | :--- |
-| **[Download the Android APK](https://github.com/vaibbhubb/Workout/releases/download/v1.7.0/Workout-1.7.0.apk)** | **[Open workout.vaibbhubb.in](https://workout.vaibbhubb.in/)** | **[Open the public workout guide](https://vaibbhubb.in/w/)** |
-| Android 8.0+. [Release and install instructions](https://github.com/vaibbhubb/Workout/releases/tag/v1.7.0). | Private dashboard. An access token is required to see logs. | No sign-in. See the training plan and exercise guides. |
+| **[Download the Android APK](https://github.com/vaibbhubb/Workout/releases/download/v1.8.0/Workout-1.8.0.apk)** | **[Open workout.vaibbhubb.in](https://workout.vaibbhubb.in/)** | **[Open the public workout guide](https://vaibbhubb.in/w/)** |
+| Android 8.0+. [Release and install instructions](https://github.com/vaibbhubb/Workout/releases/tag/v1.8.0). | Private dashboard. An access token is required to see logs. | No sign-in. See the training plan and exercise guides. |
 
 ## See it in action
 
-| Browse by muscles | See saved sets and reps | Log a meal |
+| Monday Push A | Saturday Arms & Wrists | Back muscle filters |
 | :---: | :---: | :---: |
-| [<img src="docs/screenshots/muscles-170.png" width="230" alt="Workout 1.7 muscle grid with highlighted anatomy and Cardio">](docs/screenshots/muscles-170.png) | [<img src="docs/screenshots/history-170.png" width="230" alt="Workout 1.7 History with sample total reps">](docs/screenshots/history-170.png) | [<img src="docs/screenshots/meals.png" width="230" alt="Meal log with a camera option and calorie and protein fields">](docs/screenshots/meals.png) |
+| [<img src="docs/screenshots/ppl-push-180.png" width="230" alt="Monday Push A in Workout">](docs/screenshots/ppl-push-180.png) | [<img src="docs/screenshots/ppl-arms-180.png" width="230" alt="Saturday Arms & Wrists in Workout">](docs/screenshots/ppl-arms-180.png) | [<img src="docs/screenshots/ppl-back-180.png" width="230" alt="Back muscle filters in Workout">](docs/screenshots/ppl-back-180.png) |
 
-*Tap any screenshot to enlarge it. The History example uses sample data; the meal screenshot is from an earlier version.*
+*Android emulator previews. No personal journal data is shown.*
 
 The app works without a website token for local logging. If you're updating Workout, install the new APK over the old one so you don't lose unsynced entries.
 
@@ -66,6 +66,7 @@ This repository contains source code only. Keep your own journal database privat
 
 ## Release history
 
+- 1.8.0 adds the new six-day plan, Saturday Arms & Wrists, timed plank logging, and 128 offline exercise guides.
 - 1.7.0 adds four stacked, swipeable exercise cards, star-based set logging, illustrated muscle browsing, and manual sync under Settings.
 - 1.6.0 shows 12 exercise choices per training day and adds the offline illustrated Browse by muscles guide.
 - 1.5.1 keeps saves local until Sync now. Optional camera estimates are independent of log sync.
