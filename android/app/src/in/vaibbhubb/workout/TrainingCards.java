@@ -148,5 +148,12 @@ final class TrainingCards {
         }
         return out;
     }
+    static String heading(int day,JSONObject routineDay){
+        if(routineDay==null)return "Rest day";
+        if(day==0)return "Pull day";
+        if(day==1)return "Push day";
+        String title=routineDay.optString("dayTitle","Workout");
+        int dash=title.indexOf(" — ");return dash<0?title:title.substring(dash+3);
+    }
     static int totalReps(JSONObject e){return e.has("totalReps")?e.optInt("totalReps"):e.optInt("sets")*e.optInt("reps");}
 }

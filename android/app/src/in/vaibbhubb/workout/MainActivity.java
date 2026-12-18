@@ -215,17 +215,23 @@ public class MainActivity extends Activity {
             TextView chip=button(SHORT_DAYS[d],d==day,()->{sessionDate=DailyExerciseChoices.dateInSameWeek(sessionDate,d);day=d;show();});
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(50),dp(48));lp.rightMargin=dp(5);chips.addView(chip,lp);
         }
-        weeks.addView(chips);add(content,weeks,5);
+        weeks.addView(chips);add(content,weeks,4);
         JSONObject cardioDay=routine.optJSONObject(DAYS[day]);
         JSONObject routineDay=routine.optJSONObject(DAYS[day==0?1:day==1?0:day]);
-        heading("TRAINING / "+SHORT_DAYS[day].toUpperCase(Locale.ROOT),routineDay==null?"Rest day":routineDay.optString("dayTitle"),
-            routineDay==null?"Rest, recover, or take an easy walk.":routineDay.optString("focus"));
-        LinearLayout dates=row();
-        equal(dates,button(sessionDate.format(DISPLAY),false,()->pickDate(sessionDate,d->{sessionDate=d;day=DailyExerciseChoices.weekday(d);show();})));
-        add(content,dates,4);
+        LinearLayout top=row();
+        TextView dayTitle=label(TrainingCards.heading(day,routineDay),28,WHITE,true);
+        dayTitle.setAccessibilityHeading(true);
+        top.addView(dayTitle,new LinearLayout.LayoutParams(0,WRAP,1));
+        TextView date=button(sessionDate.format(DateTimeFormatter.ofPattern("EEE, d MMM"))+"  ▾",false,
+            ()->pickDate(sessionDate,d->{sessionDate=d;day=DailyExerciseChoices.weekday(d);show();}));
+        date.setContentDescription(sessionDate.format(DISPLAY)+". Choose workout date.");
+        top.addView(date,new LinearLayout.LayoutParams(WRAP,dp(48)));
+        add(content,top,4);
         if(routineDay!=null&&trainingCatalog!=null&&trainingCatalog.days.get(day).size()==TrainingCards.COUNT){
             training=new TrainingCards(sessionDate,trainingCatalog.days.get(day),trainingDrafts.optJSONObject(sessionDate.toString()),trainingCatalog);
-            add(content,label("Swipe the photos or use the arrows to swap just that exercise.",14,MUTED,false),9);
+            String focus=routineDay.optString("focus");
+            if(!focus.isEmpty())add(content,label(focus,13,MUTED,false),5);
+            add(content,label("Swipe photos to swap one exercise",12,MUTED,false),4);
             for(int i=0;i<training.cards.size();i++){
                 LinearLayout host=column();add(content,host,0);renderTrainingCard(host,i);
             }
@@ -237,7 +243,7 @@ public class MainActivity extends Activity {
             add(footer,trainingBar,10);
             TextView save=button("Save workout",true,this::saveTraining);add(footer,save,0);
             trainingProgress();
-        }
+        }else if(routineDay==null)add(content,label("Rest, recover, or take an easy walk.",14,MUTED,false),6);
         renderDailyCardio(cardioDay);
     }
     private void renderTrainingCard(LinearLayout host,int index){
@@ -255,7 +261,7 @@ public class MainActivity extends Activity {
             ImageView im=new ImageView(this);im.setScaleType(ImageView.ScaleType.FIT_CENTER);im.setBackground(background(0xffededed,10,0xffededed));im.setClipToOutline(true);
             try(InputStream in=getAssets().open(paths[k])){im.setImageBitmap(BitmapFactory.decodeStream(in));}catch(Exception ignored){}
             im.setContentDescription(ex.name+" "+stage+" form position");
-            panel.addView(im,new LinearLayout.LayoutParams(MATCH,dp(118)));
+            panel.addView(im,new LinearLayout.LayoutParams(MATCH,dp(102)));
             TextView caption=label(stage,12,MUTED,true);caption.setGravity(Gravity.CENTER);add(panel,caption,0);
         }
         photos.setOnTouchListener(new View.OnTouchListener(){
@@ -278,17 +284,13 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        add(c,photos,8);
         LinearLayout arrows=row();
         TextView prev=button("‹",false,()->swapTraining(host,index,false));prev.setContentDescription("Previous alternative for "+ex.name);
         TextView next=button("›",false,()->swapTraining(host,index,true));next.setContentDescription("Next alternative for "+ex.name);
         arrows.addView(prev,new LinearLayout.LayoutParams(dp(48),dp(48)));
-        TextView swap=label("SWAP EXERCISE",11,MUTED,true);swap.setGravity(Gravity.CENTER);
-        arrows.addView(swap,new LinearLayout.LayoutParams(0,WRAP,1));
-        arrows.addView(next,new LinearLayout.LayoutParams(dp(48),dp(48)));add(c,arrows,7);
-        if(!ex.cue.isEmpty())add(c,label(ex.cue,13,MUTED,false),8);
-        String tutorial=tutorialLinks.optString(ex.name);
-        add(c,button(tutorial.matches("[A-Za-z0-9_-]{11}")?"Watch form tutorial":"Search YouTube for form",false,()->openVideo(ex.name,tutorial)),8);
+        LinearLayout.LayoutParams imageArea=new LinearLayout.LayoutParams(0,WRAP,1);imageArea.setMargins(dp(5),0,dp(5),0);
+        arrows.addView(photos,imageArea);
+        arrows.addView(next,new LinearLayout.LayoutParams(dp(48),dp(48)));add(c,arrows,8);
         TextView setLabel=label("",13,MUTED,true);add(c,setLabel,4);
         LinearLayout marks=row();TextView[] stars=new TextView[4];
         Runnable update=()->{setLabel.setText(draft.sets+" of 4 sets");for(int k=0;k<4;k++){
@@ -306,7 +308,26 @@ public class MainActivity extends Activity {
         reps.setContentDescription(ex.name+" total reps across all sets");kg.setContentDescription(ex.name+" weight in kilograms, optional");
         watchDraft(reps,()->{draft.reps=value(reps);storeTraining();trainingProgress();});
         watchDraft(kg,()->{draft.kg=value(kg);storeTraining();trainingProgress();});
-        add(c,inputs,0);
+        add(c,inputs,6);
+        add(c,button("Form tips & video",false,()->trainingFormDetails(ex)),0);
+    }
+    private void trainingFormDetails(TrainingCards.Exercise ex){
+        LinearLayout pane=column();pane.setPadding(dp(19),dp(8),dp(19),dp(12));
+        if(!ex.cue.isEmpty())add(pane,label(ex.cue,15,WHITE,false),10);
+        String tutorial=tutorialLinks.optString(ex.name);
+        add(pane,button(tutorial.matches("[A-Za-z0-9_-]{11}")?"Watch form tutorial":"Search YouTube for form",false,()->openVideo(ex.name,tutorial)),8);
+        String[] paths={ex.first,ex.second};
+        for(int k=0;k<paths.length;k++){
+            String stage=k==0?"Start":"Finish";
+            add(pane,label(stage,13,ACID,true),5);
+            try(InputStream in=getAssets().open(paths[k])){
+                ImageView pose=new ImageView(this);pose.setImageBitmap(BitmapFactory.decodeStream(in));
+                pose.setAdjustViewBounds(true);pose.setMaxHeight(dp(235));pose.setBackground(background(0xffededed,10,0xffededed));
+                pose.setScaleType(ImageView.ScaleType.FIT_CENTER);pose.setContentDescription(ex.name+" "+stage+" form position");add(pane,pose,8);
+            }catch(Exception ignored){}
+        }
+        ScrollView details=new ScrollView(this);details.addView(pane);
+        new AlertDialog.Builder(this).setTitle(ex.name).setView(details).setPositiveButton("Done",null).show();
     }
     private void swapTraining(LinearLayout host,int index,boolean forward){
         TrainingCards.Card old=training.cards.get(index);
