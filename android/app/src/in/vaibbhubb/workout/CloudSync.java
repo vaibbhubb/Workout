@@ -62,7 +62,7 @@ final class CloudSync {
             con.setRequestMethod(batch==null?"GET":"POST");
             con.setRequestProperty("Authorization","Bearer "+token);
             con.setRequestProperty("Accept","application/json");
-            con.setRequestProperty("X-Workout-Record-Format","aggregate-v1");
+            con.setRequestProperty("X-Workout-Record-Format","timed-v1");
             if(batch!=null){
                 byte[] bytes=new JSONObject().put("records",batch).toString().getBytes(StandardCharsets.UTF_8);
                 con.setDoOutput(true);
