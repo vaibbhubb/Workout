@@ -37,7 +37,7 @@ public final class MuscleBrowserActivity extends Activity {
         INK=0xfff5f8f4, MUTED=0xffb2bdb4, ACCENT=0xffffdb36, TINT=0xff191708;
     private static final int MATCH=ViewGroup.LayoutParams.MATCH_PARENT, WRAP=ViewGroup.LayoutParams.WRAP_CONTENT;
     private JSONArray groups=new JSONArray();
-    private String selected="";
+    private String selected="", subgroup="", backlink="";
     private int catalogScroll;
     private ScrollView scroll;
     private LinearLayout body;
@@ -52,18 +52,20 @@ public final class MuscleBrowserActivity extends Activity {
             for(int n;(n=in.read(buffer))!=-1;)data.write(buffer,0,n);
             groups=new JSONObject(new String(data.toByteArray(),StandardCharsets.UTF_8)).getJSONArray("groups");
         }catch(Exception ignored){}
-        if(state!=null){selected=state.getString("group","");catalogScroll=state.getInt("catalogScroll");}
-        if(!"cardio".equals(selected)&&findGroup(selected)==null)selected="";
+        if(state!=null){selected=state.getString("group","");subgroup=state.getString("subgroup","");backlink=state.getString("backlink","");catalogScroll=state.getInt("catalogScroll");}
+        if(!"cardio".equals(selected)&&findGroup(selected)==null)if(!backlink.isEmpty()){selected=backlink;backlink="";}else{selected="";}
+        subgroup="";
         showScreen();
     }
     @Override protected void onSaveInstanceState(Bundle state){
         if(selected.isEmpty()&&scroll!=null)catalogScroll=scroll.getScrollY();
-        state.putString("group",selected);state.putInt("catalogScroll",catalogScroll);
+        state.putString("group",selected);state.putString("subgroup",subgroup);state.putString("backlink",backlink);state.putInt("catalogScroll",catalogScroll);
         super.onSaveInstanceState(state);
     }
     @Override public void onBackPressed(){
         if(selected.isEmpty()){finish();return;}
-        selected="";
+        if(!backlink.isEmpty()){selected=backlink;backlink="";}else{selected="";}
+        subgroup="";
         showScreen();
     }
     private JSONObject findGroup(String id){
@@ -79,7 +81,7 @@ public final class MuscleBrowserActivity extends Activity {
         LinearLayout toolbar=new LinearLayout(this);
         toolbar.setGravity(Gravity.CENTER_VERTICAL);
         toolbar.setPadding(dp(16),dp(7),dp(16),dp(7));
-        Button back=button(selected.isEmpty()?"Back":"All muscle groups");
+        Button back=button(selected.isEmpty()?"Back":findGroup(backlink)==null?"All muscle groups":"Back to "+findGroup(backlink).optString("name"));
         back.setOnClickListener(v->onBackPressed());
         toolbar.addView(back,new LinearLayout.LayoutParams(WRAP,WRAP));
         append(root,toolbar,0);
@@ -101,7 +103,7 @@ public final class MuscleBrowserActivity extends Activity {
         if(selected.isEmpty()&&catalogScroll>0)scroll.post(()->scroll.scrollTo(0,catalogScroll));
     }
     private void showCatalog(){
-        title("TRAINING REFERENCE","Browse by muscles","Choose a highlighted muscle group for exercises and offline form photos.");
+        title("TRAINING REFERENCE","Browse by muscles","Choose a highlighted muscle group for exercises and offline form images.");
         LinearLayout centered=new LinearLayout(this);centered.setGravity(Gravity.CENTER);
         centered.addView(tile("cardio","Cardio","Browse cardio exercises",true),new LinearLayout.LayoutParams(dp(178),WRAP));append(body,centered,11);
         if(groups.length()==0){append(body,text("The reference could not be loaded.",15,MUTED,false),16);return;}
@@ -117,14 +119,14 @@ public final class MuscleBrowserActivity extends Activity {
             }
             append(body,row,9);
         }
-        append(body,text("Form photo source: Free Exercise DB (Unlicense).",12,MUTED,false),18);
+        append(body,text("Form photos: Free Exercise DB (Unlicense). Original Workout illustrations are labeled.",12,MUTED,false),18);
     }
     private LinearLayout tile(String id,String name,String desc,boolean cardio){
         LinearLayout tile=stack();tile.setPadding(dp(7),dp(8),dp(7),dp(9));
         tile.setBackground(new RippleDrawable(ColorStateList.valueOf(0x55ffdb36),pill(0xff101010),null));
         tile.setContentDescription(name+". "+desc+". Open exercises.");
         tile.setFocusable(true);
-        tile.setOnClickListener(v->{catalogScroll=scroll.getScrollY();selected=id;showScreen();});
+        tile.setOnClickListener(v->{catalogScroll=scroll.getScrollY();selected=id;subgroup="";backlink="";showScreen();});
         ImageView art=new ImageView(this);art.setScaleType(ImageView.ScaleType.FIT_CENTER);
         for(String extension:new String[]{".webp",".png"}){
             try(InputStream in=getAssets().open("muscle-anatomy/"+id+extension)){
@@ -159,8 +161,29 @@ public final class MuscleBrowserActivity extends Activity {
         title("MUSCLE GROUP",name,group.optString("description"));
         JSONArray exercises=group.optJSONArray("exercises");
         if(exercises==null)return;
+        JSONArray sections=group.optJSONArray("subgroups");
+        if(sections!=null&&sections.length()>0){
+            addSectionFilter("","All areas");
+            for(int n=0;n<sections.length();n++){
+                JSONObject area=sections.optJSONObject(n);
+                if(area!=null)addSectionFilter(area.optString("id"),area.optString("name"));
+            }
+        }
+        JSONArray links=group.optJSONArray("crossLinks");
+        if(links!=null)for(int n=0;n<links.length();n++){
+            JSONObject item=links.optJSONObject(n);
+            if(item==null||findGroup(item.optString("group"))==null)continue;
+            Button link=button("Explore "+item.optString("label")+" ›");
+            link.setOnClickListener(v->{
+                backlink=selected;
+                selected=item.optString("group");
+                subgroup=item.optString("subgroup");
+                showScreen();
+            });
+            append(body,link,6);
+        }
         for(int i=0;i<exercises.length();i++){
-            JSONObject ex=exercises.optJSONObject(i);if(ex==null)continue;
+            JSONObject ex=exercises.optJSONObject(i);if(ex==null||(!subgroup.isEmpty()&&!subgroup.equals(ex.optString("subgroup"))))continue;
             LinearLayout card=stack();
             card.setPadding(dp(12),dp(12),dp(12),dp(12));
             card.setBackground(pill(PANEL));
@@ -170,6 +193,8 @@ public final class MuscleBrowserActivity extends Activity {
             append(card,heading,0);
             append(card,text(ex.optString("equipment"),13,ACCENT,true),3);
             append(card,text(ex.optString("cue"),14,MUTED,false),6);
+            boolean drawing="workout-original".equals(ex.optString("source"));
+            if(drawing)append(card,text("Workout form illustration",12,MUTED,true),5);
             JSONArray photos=ex.optJSONArray("images");
             if(photos!=null){
                 boolean hold=ex.optBoolean("hold");
@@ -180,7 +205,7 @@ public final class MuscleBrowserActivity extends Activity {
                     ImageView photo=new ImageView(this);
                     photo.setScaleType(ImageView.ScaleType.FIT_CENTER);
                     photo.setBackground(pill(0xffeff1ef));photo.setClipToOutline(true);
-                    String label=exerciseName+": "+stage+" form photo";
+                    String label=exerciseName+": "+stage+(drawing?" form illustration":" form photo");
                     photo.setContentDescription(label);
                     try(InputStream in=getAssets().open(photos.optString(hold?1:n))){
                         Bitmap bitmap=BitmapFactory.decodeStream(in);
@@ -201,7 +226,15 @@ public final class MuscleBrowserActivity extends Activity {
             }
             append(body,card,13);
         }
-        append(body,text("Form photo source: Free Exercise DB (Unlicense).",12,MUTED,false),18);
+        append(body,text("Form photos: Free Exercise DB (Unlicense). Original Workout illustrations are labeled.",12,MUTED,false),18);
+    }
+    private void addSectionFilter(String area,String caption){
+        Button filter=button(caption);
+        boolean active=area.equals(subgroup);
+        filter.setSelected(active);
+        if(active)filter.setTextColor(ACCENT);
+        filter.setOnClickListener(v->{subgroup=area;showScreen();});
+        append(body,filter,6);
     }
     private void enlarge(String label,Bitmap bitmap){
         ImageView enlarged=new ImageView(this);
