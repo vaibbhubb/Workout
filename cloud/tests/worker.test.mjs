@@ -157,3 +157,21 @@ test('aggregate workout sync does not invent per-set reps or break older clients
   assert.equal(web.find(x=>x.id===aggregate.id).data.totalReps,37);
   assert.throws(()=>validateRecord({...aggregate,data:{...aggregate.data,reps:12}}),/not both/);
 });
+
+test('timed sets preserve seconds with no invented reps or kg on each supported client',async()=>{
+  const {raw}=open();
+  const bearer={Authorization:'Bearer '+secret};
+  const newClient={...bearer,'X-Workout-Record-Format':'timed-v1'};
+  const aggClient={...bearer,'X-Workout-Record-Format':'aggregate-v1'};
+  const timed={...lift,id:'plank_timed',data:{date:'2026-12-16',name:'Plank',sets:3,totalSeconds:105}};
+  const aggregate={...lift,id:'lift_aggregate',data:{date:'2026-12-16',name:'Row total',sets:3,totalReps:37,weightKg:20}};
+  const post=await raw('/api/logs',{method:'POST',headers:newClient,payload:{records:[lift,aggregate,timed]}});
+  assert.equal(post.status,200);
+  const row=(await post.json()).records.find(x=>x.id===timed.id).data;
+  assert.equal(row.totalSeconds,105);
+  for(const absent of ['reps','totalReps','weightKg'])assert.equal(Object.hasOwn(row,absent),false);
+  assert.equal((await (await raw('/api/logs',{headers:aggClient})).json()).records.length,2);
+  assert.equal((await (await raw('/api/logs',{headers:bearer})).json()).records.length,1);
+  assert.throws(()=>validateRecord({...timed,data:{...timed.data,weightKg:5}}),/seconds only/);
+  assert.throws(()=>validateRecord({...timed,data:{...timed.data,totalSeconds:3601}}));
+});

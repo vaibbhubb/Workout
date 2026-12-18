@@ -76,10 +76,10 @@ public class MainActivity extends Activity {
         try{sessionDrafts=new JSONObject(prefs.getString("session_plans","{}"));}catch(Exception ignored){}
         try(InputStream in=getAssets().open("routine.json")){routine=new JSONObject(new String(readBounded(in,65536),StandardCharsets.UTF_8));}
         catch(Exception ignored){}
-        try{trainingDrafts=new JSONObject(prefs.getString("training_cards_v1","{}"));}catch(Exception ignored){}
-        try(InputStream in=getAssets().open("muscle_catalog.json")){
-            JSONObject library=new JSONObject(new String(readBounded(in,65536),StandardCharsets.UTF_8));
-            trainingCatalog=new TrainingCards.Catalog(routine,library);
+        try{trainingDrafts=new JSONObject(prefs.getString("training_cards_ppl_v1","{}"));}catch(Exception ignored){}
+        try(InputStream in=getAssets().open("muscle_catalog.json");InputStream plan=getAssets().open("training_program.json")){
+            JSONObject library=new JSONObject(new String(readBounded(in,524288),StandardCharsets.UTF_8));
+            trainingCatalog=new TrainingCards.Catalog(new JSONObject(new String(readBounded(plan,32768),StandardCharsets.UTF_8)),library);
         }catch(Exception ignored){}
         try(InputStream in=getAssets().open("videos.json")){
             tutorialLinks=new JSONObject(new String(readBounded(in,16000),StandardCharsets.UTF_8));
@@ -216,10 +216,9 @@ public class MainActivity extends Activity {
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(50),dp(48));lp.rightMargin=dp(5);chips.addView(chip,lp);
         }
         weeks.addView(chips);add(content,weeks,4);
-        JSONObject cardioDay=routine.optJSONObject(DAYS[day]);
-        JSONObject routineDay=routine.optJSONObject(DAYS[day==0?1:day==1?0:day]);
+        TrainingCards.Day program=trainingCatalog==null?null:trainingCatalog.days.get(day);
         LinearLayout top=row();
-        TextView dayTitle=label(TrainingCards.heading(day,routineDay),28,WHITE,true);
+        TextView dayTitle=label(program==null?"Workout plan unavailable":program.title,28,WHITE,true);
         dayTitle.setAccessibilityHeading(true);
         top.addView(dayTitle,new LinearLayout.LayoutParams(0,WRAP,1));
         TextView date=button(sessionDate.format(DateTimeFormatter.ofPattern("EEE, d MMM"))+"  ▾",false,
@@ -227,44 +226,43 @@ public class MainActivity extends Activity {
         date.setContentDescription(sessionDate.format(DISPLAY)+". Choose workout date.");
         top.addView(date,new LinearLayout.LayoutParams(WRAP,dp(48)));
         add(content,top,4);
-        if(routineDay!=null&&trainingCatalog!=null&&trainingCatalog.days.get(day).size()==TrainingCards.COUNT){
-            training=new TrainingCards(sessionDate,trainingCatalog.days.get(day),trainingDrafts.optJSONObject(sessionDate.toString()),trainingCatalog);
-            String focus=TrainingCards.focus(day,routineDay);
-            if(!focus.isEmpty())add(content,label(focus,13,MUTED,false),5);
-            add(content,label("Swipe photos to swap one exercise",12,MUTED,false),4);
+        if(program!=null)add(content,label(program.focus,13,MUTED,false),5);
+        if(program!=null&&!program.slots.isEmpty()){
+            training=new TrainingCards(sessionDate,program,trainingDrafts.optJSONObject(sessionDate.toString()));
             for(int i=0;i<training.cards.size();i++){
                 LinearLayout host=column();add(content,host,0);renderTrainingCard(host,i);
             }
             LinearLayout footer=card(content);
             trainingSummary=label("",15,WHITE,true);add(footer,trainingSummary,8);
             trainingBar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
-            trainingBar.setMax(TrainingCards.COUNT);
+            trainingBar.setMax(training.cards.size());
             trainingBar.setProgressTintList(android.content.res.ColorStateList.valueOf(ACID));
             add(footer,trainingBar,10);
             TextView save=button("Save workout",true,this::saveTraining);add(footer,save,0);
             trainingProgress();
-        }else if(routineDay==null)add(content,label("Rest, recover, or take an easy walk.",14,MUTED,false),6);
-        renderDailyCardio(cardioDay);
+        }
+        if(program!=null&&program.minutes>0)renderDailyCardio(program);
     }
     private void renderTrainingCard(LinearLayout host,int index){
         host.removeAllViews();
         TrainingCards.Card draft=training.cards.get(index);
-        TrainingCards.Exercise ex=trainingCatalog.all.get(draft.name);
+        TrainingCards.Exercise ex=draft.exercise;
         if(ex==null)return;
         LinearLayout c=card(host);
         add(c,kicker(String.format(Locale.ROOT,"%02d / %s",index+1,ex.group.toUpperCase(Locale.ROOT))),7);
         TextView title=label(ex.name,22,WHITE,true);title.setAccessibilityHeading(true);add(c,title,9);
+        add(c,label(draft.slot.prescription(),14,ACID,true),7);
         LinearLayout photos=row();
-        String[] paths={ex.first,ex.second};
-        for(int k=0;k<2;k++){
-            String stage=k==0?"Start":"Finish";LinearLayout panel=column();equal(photos,panel);
+        String[] paths=draft.slot.timed()?new String[]{ex.second}:new String[]{ex.first,ex.second};
+        for(int k=0;k<paths.length;k++){
+            String stage=draft.slot.timed()?"Hold position":k==0?"Start":"Finish";LinearLayout panel=column();equal(photos,panel);
             ImageView im=new ImageView(this);im.setScaleType(ImageView.ScaleType.FIT_CENTER);im.setBackground(background(0xffededed,10,0xffededed));im.setClipToOutline(true);
             try(InputStream in=getAssets().open(paths[k])){im.setImageBitmap(BitmapFactory.decodeStream(in));}catch(Exception ignored){}
             im.setContentDescription(ex.name+" "+stage+" form position");
             panel.addView(im,new LinearLayout.LayoutParams(MATCH,dp(102)));
             TextView caption=label(stage,12,MUTED,true);caption.setGravity(Gravity.CENTER);add(panel,caption,0);
         }
-        photos.setOnTouchListener(new View.OnTouchListener(){
+        if(draft.slot.options.size()>1)photos.setOnTouchListener(new View.OnTouchListener(){
             float x,y;boolean vertical;
             @Override public boolean onTouch(View v,android.view.MotionEvent e){
                 switch(e.getActionMasked()){
@@ -287,38 +285,51 @@ public class MainActivity extends Activity {
         LinearLayout arrows=row();
         TextView prev=button("‹",false,()->swapTraining(host,index,false));prev.setContentDescription("Previous alternative for "+ex.name);
         TextView next=button("›",false,()->swapTraining(host,index,true));next.setContentDescription("Next alternative for "+ex.name);
-        arrows.addView(prev,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        if(draft.slot.options.size()>1)arrows.addView(prev,new LinearLayout.LayoutParams(dp(48),dp(48)));
         LinearLayout.LayoutParams imageArea=new LinearLayout.LayoutParams(0,WRAP,1);imageArea.setMargins(dp(5),0,dp(5),0);
         arrows.addView(photos,imageArea);
-        arrows.addView(next,new LinearLayout.LayoutParams(dp(48),dp(48)));add(c,arrows,8);
+        if(draft.slot.options.size()>1)arrows.addView(next,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        add(c,arrows,8);
+        if(draft.slot.options.size()>1){
+            ArrayList<String> names=new ArrayList<>();
+            for(TrainingCards.Exercise option:draft.slot.options)names.add(option.name);
+            add(c,label("Options: "+String.join(" / ",names),12,MUTED,false),6);
+        }
         TextView setLabel=label("",13,MUTED,true);add(c,setLabel,4);
-        LinearLayout marks=row();TextView[] stars=new TextView[4];
-        Runnable update=()->{setLabel.setText(draft.sets+" of 4 sets");for(int k=0;k<4;k++){
+        LinearLayout marks=row();final int targetSets=draft.slot.sets;TextView[] stars=new TextView[targetSets];
+        Runnable update=()->{setLabel.setText(draft.sets+" of "+targetSets+" sets");for(int k=0;k<targetSets;k++){
             stars[k].setText(k<draft.sets?"★":"☆");stars[k].setTextColor(k<draft.sets?ACID:MUTED);stars[k].setSelected(k<draft.sets);
-            stars[k].setContentDescription("Set "+(k+1)+" of 4 for "+ex.name+(k<draft.sets?", filled":", empty"));
+            stars[k].setContentDescription("Set "+(k+1)+" of "+targetSets+" for "+ex.name+(k<draft.sets?", filled":", empty"));
         }};
-        for(int n=0;n<4;n++){
+        for(int n=0;n<targetSets;n++){
             final int count=n+1;TextView star=button("☆",false,()->{draft.sets=draft.sets==count?0:count;update.run();storeTraining();trainingProgress();});
             star.setTextSize(28);stars[n]=star;equal(marks,star);
         }
         add(c,marks,8);update.run();
-        LinearLayout inputs=row(),l=column(),r=column();equal(inputs,l);equal(inputs,r);
-        EditText reps=field(l,"Total reps",draft.reps,true,false),kg=field(r,"Kg (optional)",draft.kg,true,true);
-        reps.setHint("e.g. 37");kg.setHint("e.g. 12.5");
-        reps.setContentDescription(ex.name+" total reps across all sets");kg.setContentDescription(ex.name+" weight in kilograms, optional");
+        boolean timed=draft.slot.timed();
+        LinearLayout inputs=row(),l=column();equal(inputs,l);
+        String actualLabel=timed?"Total hold seconds":draft.slot.unilateral()?"Total reps (both sides)":"Total reps";
+        EditText reps=field(l,actualLabel,draft.reps,true,false);
+        reps.setHint(timed?"Across completed sets":"e.g. 37");
+        reps.setContentDescription(ex.name+" "+actualLabel+" across completed sets");
         watchDraft(reps,()->{draft.reps=value(reps);storeTraining();trainingProgress();});
-        watchDraft(kg,()->{draft.kg=value(kg);storeTraining();trainingProgress();});
+        if(!timed){
+            LinearLayout r=column();equal(inputs,r);
+            EditText kg=field(r,"Kg (optional)",draft.kg,true,true);
+            kg.setHint("e.g. 12.5");kg.setContentDescription(ex.name+" weight in kilograms, optional");
+            watchDraft(kg,()->{draft.kg=value(kg);storeTraining();trainingProgress();});
+        }
         add(c,inputs,6);
-        add(c,button("Form tips & video",false,()->trainingFormDetails(ex)),0);
+        add(c,button("Form tips & video",false,()->trainingFormDetails(ex,timed)),0);
     }
-    private void trainingFormDetails(TrainingCards.Exercise ex){
+    private void trainingFormDetails(TrainingCards.Exercise ex,boolean timed){
         LinearLayout pane=column();pane.setPadding(dp(19),dp(8),dp(19),dp(12));
         if(!ex.cue.isEmpty())add(pane,label(ex.cue,15,WHITE,false),10);
         String tutorial=tutorialLinks.optString(ex.name);
         add(pane,button(tutorial.matches("[A-Za-z0-9_-]{11}")?"Watch form tutorial":"Search YouTube for form",false,()->openVideo(ex.name,tutorial)),8);
-        String[] paths={ex.first,ex.second};
+        String[] paths=timed?new String[]{ex.second}:new String[]{ex.first,ex.second};
         for(int k=0;k<paths.length;k++){
-            String stage=k==0?"Start":"Finish";
+            String stage=timed?"Hold position":k==0?"Start":"Finish";
             add(pane,label(stage,13,ACID,true),5);
             try(InputStream in=getAssets().open(paths[k])){
                 ImageView pose=new ImageView(this);pose.setImageBitmap(BitmapFactory.decodeStream(in));
@@ -331,43 +342,31 @@ public class MainActivity extends Activity {
     }
     private void swapTraining(LinearLayout host,int index,boolean forward){
         TrainingCards.Card old=training.cards.get(index);
-        java.util.List<TrainingCards.Exercise> options=trainingCatalog.choices(training.origins.get(index));
-        TrainingCards.Exercise chosen=null;
-        Set<String> occupied=new HashSet<>();
-        for(int n=0;n<training.cards.size();n++)if(n!=index){
-            TrainingCards.Exercise ex=trainingCatalog.all.get(training.cards.get(n).name);
-            if(ex!=null)occupied.add(ex.assetKey());
-        }
-        TrainingCards.Exercise current=trainingCatalog.all.get(old.name);
-        int at=0;
-        for(int n=0;n<options.size();n++)if(options.get(n).assetKey().equals(current.assetKey())){at=n;break;}
-        for(int turn=1;turn<options.size();turn++){
-            TrainingCards.Exercise opt=options.get(Math.floorMod(at+(forward?turn:-turn),options.size()));
-            if(!occupied.contains(opt.assetKey())){chosen=opt;break;}
-        }
-        if(chosen==null){notice("No more matching alternatives available.");return;}
-        TrainingCards.Exercise replacement=chosen;
+        java.util.List<TrainingCards.Exercise> options=old.slot.options;
+        if(options.size()<2)return;
+        int at=options.indexOf(old.exercise);
+        TrainingCards.Exercise replacement=options.get(Math.floorMod(at+(forward?1:-1),options.size()));
         Runnable apply=()->{
-            if(training.replace(index,replacement,trainingCatalog)){
+            if(training.replace(index,replacement)){
                 storeTraining();renderTrainingCard(host,index);trainingProgress();
                 host.announceForAccessibility("Exercise "+(index+1)+" changed to "+replacement.name);
             }
         };
         if(old.touched())new AlertDialog.Builder(this).setTitle("Replace this exercise?")
-            .setMessage("The unsaved sets, reps and weight for "+old.name+" will be cleared. Other exercises stay unchanged.")
+            .setMessage("The unsaved sets, reps and weight for "+old.name()+" will be cleared. Other exercises stay unchanged.")
             .setNegativeButton("Keep exercise",null).setPositiveButton("Replace",(d,w)->apply.run()).show();
         else apply.run();
     }
     private void storeTraining(){
-        try{trainingDrafts.put(training.date.toString(),training.encode());prefs.edit().putString("training_cards_v1",trainingDrafts.toString()).apply();}
+        try{trainingDrafts.put(training.date.toString(),training.encode());prefs.edit().putString("training_cards_ppl_v1",trainingDrafts.toString()).apply();}
         catch(Exception ignored){}
     }
     private void trainingProgress(){
         if(trainingBar==null||training==null)return;
         int count=training.completed();
         trainingBar.setProgress(count);
-        trainingSummary.setText(count+" of "+TrainingCards.COUNT+" exercises ready"+(count==TrainingCards.COUNT?" • Yayy, proud of you Vaibhav!":""));
-        trainingBar.setContentDescription(count+" of "+TrainingCards.COUNT+" exercise cards ready to save");
+        trainingSummary.setText(count+" of "+training.cards.size()+" exercises ready"+(count==training.cards.size()?" • Yayy, proud of you Vaibhav!":""));
+        trainingBar.setContentDescription(count+" of "+training.cards.size()+" exercise cards ready to save");
     }
     private void saveTraining(){
         try{
@@ -378,29 +377,20 @@ public class MainActivity extends Activity {
                 try{
                     JSONArray next=SessionPlan.appendOnce(entries,batch);
                     JSONObject drafts=new JSONObject(trainingDrafts.toString());drafts.remove(date.toString());
-                    if(!prefs.edit().putString("entries",next.toString()).putString("training_cards_v1",drafts.toString()).commit())
+                    if(!prefs.edit().putString("entries",next.toString()).putString("training_cards_ppl_v1",drafts.toString()).commit())
                         throw new IOException("Local workout save failed");
                     trainingDrafts=drafts;entries=next;localChange();show();notice("Workout saved on phone");
                 }catch(Exception e){notice("Could not save. Your exercise draft is still here.");}
             };
-            if(batch.length()<TrainingCards.COUNT)new AlertDialog.Builder(this).setTitle("Save this partial workout?")
+            if(batch.length()<training.cards.size())new AlertDialog.Builder(this).setTitle("Save this partial workout?")
                 .setMessage("Only the "+batch.length()+" completed exercise card"+(batch.length()==1?"":"s")+" will be logged.")
                 .setNegativeButton("Keep editing",null).setPositiveButton("Save workout",(d,w)->save.run()).show();
             else save.run();
         }catch(Exception e){notice(e instanceof IllegalArgumentException?e.getMessage():"Could not prepare this workout.");}
     }
-    private void renderDailyCardio(JSONObject routineDay){
+    private void renderDailyCardio(TrainingCards.Day plan){
         LinearLayout c=card(content);add(c,kicker("DAILY CARDIO"),5);
-        JSONObject f=routineDay==null?null:routineDay.optJSONObject("finisher");
-        if(f!=null){
-            add(c,label(f.optString("title"),17,WHITE,true),8);
-            JSONArray items=f.optJSONArray("items");
-            if(items!=null)for(int i=0;i<items.length();i++){
-                JSONObject fin=items.optJSONObject(i);if(fin==null)continue;
-                add(c,label(fin.optString("name"),15,ACID,true),2);
-                add(c,label(fin.optString("protocol"),14,MUTED,false),9);
-            }
-        }
+        add(c,label(plan.cardio+" · "+plan.minutes+" min target",17,WHITE,true),7);
         add(c,button("＋ Log cardio",false,()->cardioDialog(sessionDate,null)),0);
     }
     private SessionPlan loadSession(LocalDate date){
@@ -668,15 +658,17 @@ public class MainActivity extends Activity {
     private void editAggregate(JSONObject existing){
         LinearLayout pane=column();pane.setPadding(dp(20),dp(9),dp(20),dp(12));
         EditText sets=field(pane,"Sets (1–4)",existing.optString("sets"),true,false);
-        EditText reps=field(pane,"Total reps across sets",existing.optString("totalReps"),true,false);
-        EditText kg=field(pane,"Kg (optional)",existing.optString("weight"),true,true);
+        boolean timed=existing.has("totalSeconds");String amount=timed?"totalSeconds":"totalReps";
+        EditText reps=field(pane,timed?"Total hold seconds":"Total reps across sets",existing.optString(amount),true,false);
+        EditText kg=timed?null:field(pane,"Kg (optional)",existing.optString("weight"),true,true);
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle(existing.optString("title")).setView(pane)
             .setNegativeButton("Cancel",null).setPositiveButton("Save",null).create();
         dialog.setOnShowListener(v->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(w->{
             try{
                 JSONObject copy=new JSONObject(existing.toString()).put("sets",whole(value(sets),1,4))
-                    .put("totalReps",whole(value(reps),1,4000)).put("weight",value(kg).isEmpty()?"":number(value(kg),0,1000))
+                    .put(amount,whole(value(reps),1,timed?3600:4000))
                     .put("updatedAt",SyncRecords.nowAfter(SyncRecords.version(existing)));
+                if(!timed)copy.put("weight",value(kg).isEmpty()?"":number(value(kg),0,1000));
                 write(SyncRecords.merge(entries,new JSONArray().put(copy)));localChange();dialog.dismiss();show();
             }catch(Exception e){notice(e instanceof IllegalArgumentException?e.getMessage():"Could not save this edit.");}
         }));
@@ -909,13 +901,13 @@ public class MainActivity extends Activity {
                 extra=j.optInt("cardioMinutes")+" min  ·  "+j.optString("intensity","moderate");
             }else{
                 String w=j.optString("weight");
-                extra=j.has("totalReps")?j.optInt("sets")+" sets · "+j.optInt("totalReps")+" total reps"+(w.isEmpty()?"":" · "+w+" kg"):j.optInt("sets")+(j.optInt("sets")==1?" set × ":" sets × ")+j.optInt("reps")+" reps"+(w.isEmpty()?"":" · "+w+" kg");
+                extra=j.has("totalSeconds")?j.optInt("sets")+" sets · "+j.optInt("totalSeconds")+" sec total hold":j.has("totalReps")?j.optInt("sets")+" sets · "+j.optInt("totalReps")+" total reps"+(w.isEmpty()?"":" · "+w+" kg"):j.optInt("sets")+(j.optInt("sets")==1?" set × ":" sets × ")+j.optInt("reps")+" reps"+(w.isEmpty()?"":" · "+w+" kg");
             }
             if(!extra.isEmpty())add(c,label(extra,14,MUTED,false),7);
             String note=j.optString("note");
             if(!note.isEmpty())add(c,label(note,13,MUTED,false),8);
             LinearLayout row=row();
-            equal(row,button("Edit",false,()->{if(isMeal)editMeal(j);else if(isSleep)sleepDialog(historyDate,j);else if(isCardio)cardioDialog(historyDate,j);else if(j.has("totalReps"))editAggregate(j);else exerciseDialog(null,j);}));
+            equal(row,button("Edit",false,()->{if(isMeal)editMeal(j);else if(isSleep)sleepDialog(historyDate,j);else if(isCardio)cardioDialog(historyDate,j);else if(j.has("totalReps")||j.has("totalSeconds"))editAggregate(j);else exerciseDialog(null,j);}));
             equal(row,button("Delete",false,()->confirmDelete(j)));
             add(c,row,0);
         }

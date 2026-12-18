@@ -47,47 +47,68 @@ public final class SyncChecks {
         Path app=Path.of("android/app/assets");
         if(!Files.exists(app))app=Path.of("app/assets");
         TrainingCards.Catalog cards=new TrainingCards.Catalog(
-            new JSONObject(Files.readString(app.resolve("routine.json"))),
+            new JSONObject(Files.readString(app.resolve("training_program.json"))),
             new JSONObject(Files.readString(app.resolve("muscle_catalog.json"))));
-        for(int day=0;day<6;day++){
-            same(cards.days.get(day).size(),4);
-            for(String initial:cards.days.get(day)){
-                java.util.List<TrainingCards.Exercise> options=cards.choices(initial);
-                assert_(options.size()>1);
-                for(TrainingCards.Exercise pick:options){
-                    assert_(Files.isRegularFile(app.resolve(pick.first)));
-                    assert_(Files.isRegularFile(app.resolve(pick.second)));
-                    same(pick.group,cards.all.get(initial).group);
+        String[][] ids={
+            {"Barbell_Bench_Press_-_Medium_Grip","Incline_Dumbbell_Press","Dumbbell_Shoulder_Press","Cable_Crossover","Side_Lateral_Raise","Triceps_Pushdown_-_Rope_Attachment","Cable_Crunch"},
+            {"Pullups","Bent_Over_Barbell_Row","Wide-Grip_Lat_Pulldown","Face_Pull","Dumbbell_Bicep_Curl","Hanging_Knee_Raise"},
+            {"Barbell_Squat","Romanian_Deadlift","Leg_Press","Lying_Leg_Curls","Standing_Calf_Raises","Plank"},
+            {"Standing_Military_Press","Barbell_Incline_Bench_Press_-_Medium_Grip","Dips_-_Chest_Version","Side_Lateral_Raise","Low_Cable_Crossover","Seated_Triceps_Press","Ab_Roller"},
+            {"V-Bar_Pullup","Lying_T-Bar_Row","One-Arm_Dumbbell_Row","Reverse_Machine_Flyes","Incline_Dumbbell_Curl","Hammer_Curls","Hanging_Leg_Raise"},
+            {"Standing_Biceps_Cable_Curl","EZ_Bar_Reverse_Curl","Triceps_Pushdown_-_Rope_Attachment","Cable_Rope_Overhead_Triceps_Extension","Seated_Dumbbell_Palms-Up_Wrist_Curl","Seated_Dumbbell_Palms-Down_Wrist_Curl"},{}};
+        int[][] sets={{4,3,3,3,3,3,3},{4,3,3,3,3,3},{4,3,3,3,4,3},{4,3,3,4,3,3,3},{4,4,3,3,3,2,3},{2,2,3,3,2,2},{}};
+        String[][] reps={{"6–8","8–10","8–10","12–15","12–15","10–12","12–15"},
+            {"As many as possible","6–8","10–12","15","10–12","10–15"},
+            {"6–8","8–10","10–12","12","12–15","30–45 sec"},
+            {"6–8","8–10","8–12","12–15","12–15","10–12","8–12"},
+            {"As many as possible","8–10","10","15","10–12","12","8–12"},
+            {"12–15","12–15","10–12","12–15","15–20","15–20"},{}};
+        int[] durations={15,15,10,15,15,10,0};
+        String[] cardioNames={"Incline walk","Incline walk","Easy cycling","Incline walk","Incline walk","Easy cycling",""};
+        for(int day=0;day<7;day++){
+            TrainingCards.Day plan=cards.days.get(day);
+            same(plan.slots.size(),ids[day].length);same(plan.minutes,durations[day]);same(plan.cardio,cardioNames[day]);
+            for(int i=0;i<ids[day].length;i++){
+                TrainingCards.Slot slot=plan.slots.get(i);
+                same(slot.options.get(0).id,ids[day][i]);same(slot.sets,sets[day][i]);same(slot.target,reps[day][i]);
+                for(TrainingCards.Exercise pick:slot.options){
+                    if(!Files.isRegularFile(app.resolve(pick.first))||!Files.isRegularFile(app.resolve(pick.second)))
+                        throw new AssertionError("Missing exact paired poses for "+pick.id);
                 }
             }
         }
-        same(cards.days.get(6).size(),0);
-        same(cards.days.get(0),java.util.Arrays.asList("Wide-Grip Lat Pulldown","Seated Cable Row","Rope Face Pulls","Standing Dumbbell Curl"));
-        same(cards.days.get(1).get(0),"Flat Barbell Bench Press");
-        same(TrainingCards.heading(0,new JSONObject().put("dayTitle","Tuesday — Pull A")),"Pull day");
-        same(TrainingCards.heading(1,new JSONObject().put("dayTitle","Monday — Push A")),"Push day");
-        same(TrainingCards.focus(0,new JSONObject().put("focus","Back Width & Biceps + Cycling Intervals")),"Back Width & Biceps");
-        same(TrainingCards.focus(1,new JSONObject().put("focus","Heavy Chest & Triceps + Abs & Incline Walk")),"Heavy Chest & Triceps");
-        TrainingCards draft=new TrainingCards(date,cards.days.get(1),null,cards);
-        TrainingCards.Card first=draft.cards.get(0),second=draft.cards.get(1);
+        same(cards.days.get(0).slots.get(3).options.get(1).id,"Butterfly");
+        same(cards.days.get(3).slots.get(1).options.get(1).id,"Smith_Machine_Incline_Bench_Press");
+        same(cards.days.get(4).slots.get(1).options.get(1).id,"T-Bar_Row_with_Handle");
+        assert_(cards.days.get(1).slots.get(0).note.contains("1 rep short"));
+        assert_(cards.days.get(4).slots.get(0).note.contains("1 rep short"));
+        assert_(cards.days.get(4).slots.get(2).unilateral());
+        assert_(cards.days.get(3).slots.get(2).note.contains("forward"));
+        TrainingCards.Day monday=cards.days.get(0);
+        TrainingCards draft=new TrainingCards(date,monday,null);
+        same(draft.records().length(),0);
+        TrainingCards.Card first=draft.cards.get(0),flyCard=draft.cards.get(3);
         first.sets=3;first.reps="37";first.kg="20";
-        second.sets=2;second.reps="18";
-        assert_(!draft.replace(0,cards.all.get("Dumbbell lateral raise"),cards));
-        assert_(!draft.replace(0,cards.all.get(second.name),cards));
+        flyCard.sets=2;flyCard.reps="18";
+        assert_(!draft.replace(0,monday.slots.get(1).options.get(0)));
         JSONObject aggregate=draft.records().getJSONObject(0);
         same(aggregate.getInt("totalReps"),37);assert_(!aggregate.has("reps"));
         JSONObject fromCloud=SyncRecords.decode(SyncRecords.encode(new JSONArray().put(aggregate))).getJSONObject(0);
         same(fromCloud.getInt("totalReps"),37);assert_(!fromCloud.has("reps"));
         same(TrainingCards.totalReps(fromCloud),37);same(TrainingCards.totalReps(workout),32);
         ProgressMetrics combined=new ProgressMetrics(date,1);
-        combined.workoutTotal(date,"Bench",3,37,20.0);
-        same(combined.weightVolume,740.0);
-        TrainingCards restoredCards=new TrainingCards(date,cards.days.get(1),draft.encode(),cards);
+        combined.workoutTotal(date,"Bench",3,37,20.0);same(combined.weightVolume,740.0);
+        TrainingCards restoredCards=new TrainingCards(date,monday,draft.encode());
         same(restoredCards.cards.get(0).reps,"37");
-        assert_(draft.replace(0,cards.all.get("Push-up"),cards));
-        same(draft.cards.get(0).sets,0);same(draft.cards.get(0).reps,"");same(draft.cards.get(0).kg,"");
-        same(draft.cards.get(1).reps,"18");same(draft.records().length(),1);
-        same(draft.records().getJSONObject(0).getString("title"),second.name);
+        assert_(draft.replace(3,monday.slots.get(3).options.get(1)));
+        same(draft.cards.get(3).sets,0);same(draft.cards.get(3).reps,"");same(draft.cards.get(3).kg,"");
+        same(draft.cards.get(0).reps,"37");same(draft.records().length(),1);
+        TrainingCards legDay=new TrainingCards(date,cards.days.get(2),null);
+        TrainingCards.Card plank=legDay.cards.get(5);assert_(plank.slot.timed());
+        plank.sets=4;plank.reps="105";assert_(!plank.ready());plank.sets=3;
+        JSONObject hold=SyncRecords.decode(SyncRecords.encode(legDay.records())).getJSONObject(0);
+        same(hold.getInt("totalSeconds"),105);same(hold.getInt("sets"),3);
+        assert_(!hold.has("reps")&&!hold.has("totalReps")&&!hold.has("weight"));
         JSONObject cardio=item("cardio_fixture","exercise",NEWER).put("title","No cardio")
             .put("activityType","cardio").put("cardioMinutes",0).put("intensity","easy");
         JSONArray cardioEncoded=SyncRecords.encode(new JSONArray().put(cardio));

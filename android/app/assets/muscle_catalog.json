@@ -15,7 +15,8 @@
             "guides/Barbell_Bench_Press_-_Medium_Grip-0.jpg",
             "guides/Barbell_Bench_Press_-_Medium_Grip-1.jpg"
           ],
-          "hold": false
+          "hold": false,
+          "movement": "barbell_bench_press___medium_grip"
         },
         {
           "id": "Incline_Dumbbell_Press",
@@ -26,7 +27,8 @@
             "guides/Incline_Dumbbell_Press-0.jpg",
             "guides/Incline_Dumbbell_Press-1.jpg"
           ],
-          "hold": false
+          "hold": false,
+          "movement": "incline_dumbbell_press"
         },
         {
           "id": "Pushups",
@@ -37,7 +39,116 @@
             "guides/Pushups-0.jpg",
             "guides/Pushups-1.jpg"
           ],
-          "hold": false
+          "hold": false,
+          "movement": "pushups"
+        },
+        {
+          "id": "Cable_Crossover",
+          "name": "Cable fly",
+          "cue": "Bring the handles together at chest level with soft elbows; return slowly.",
+          "equipment": "Cable",
+          "images": [
+            "muscle-guides/Cable_Crossover-0.jpg",
+            "muscle-guides/Cable_Crossover-1.jpg"
+          ],
+          "hold": false,
+          "movement": "cable_crossover"
+        },
+        {
+          "id": "Butterfly",
+          "name": "Pec deck fly",
+          "cue": "Set the seat so the handles line up with your chest; bring them together without shrugging.",
+          "equipment": "Machine",
+          "images": [
+            "muscle-guides/Butterfly-0.jpg",
+            "muscle-guides/Butterfly-1.jpg"
+          ],
+          "hold": false,
+          "movement": "butterfly"
+        },
+        {
+          "id": "Barbell_Incline_Bench_Press_-_Medium_Grip",
+          "name": "Incline barbell bench press",
+          "cue": "Lower toward your upper chest and press with your feet planted.",
+          "equipment": "Barbell",
+          "images": [
+            "muscle-guides/Barbell_Incline_Bench_Press_-_Medium_Grip-0.jpg",
+            "muscle-guides/Barbell_Incline_Bench_Press_-_Medium_Grip-1.jpg"
+          ],
+          "hold": false,
+          "movement": "barbell_incline_bench_press___medium_grip"
+        },
+        {
+          "id": "Smith_Machine_Incline_Bench_Press",
+          "name": "Incline Smith machine press",
+          "cue": "Set the bench so the bar tracks toward your upper chest; check the safeties.",
+          "equipment": "Machine",
+          "images": [
+            "muscle-guides/Smith_Machine_Incline_Bench_Press-0.jpg",
+            "muscle-guides/Smith_Machine_Incline_Bench_Press-1.jpg"
+          ],
+          "hold": false,
+          "movement": "smith_machine_incline_bench_press"
+        },
+        {
+          "id": "Dips_-_Chest_Version",
+          "name": "Forward-leaning chest dips",
+          "cue": "Lean forward slightly and lower only as far as your shoulders comfortably allow.",
+          "equipment": "Other",
+          "images": [
+            "muscle-guides/Dips_-_Chest_Version-0.jpg",
+            "muscle-guides/Dips_-_Chest_Version-1.jpg"
+          ],
+          "hold": false,
+          "movement": "dips___chest_version"
+        },
+        {
+          "id": "Low_Cable_Crossover",
+          "name": "Low-to-high cable fly",
+          "cue": "Sweep the handles up and together with soft elbows; avoid arching your back.",
+          "equipment": "Cable",
+          "images": [
+            "muscle-guides/Low_Cable_Crossover-0.jpg",
+            "muscle-guides/Low_Cable_Crossover-1.jpg"
+          ],
+          "hold": false,
+          "movement": "low_cable_crossover"
+        },
+        {
+          "id": "Dumbbell_Bench_Press",
+          "name": "Dumbbell bench press",
+          "cue": "Lower the dumbbells beside your chest and press without bouncing.",
+          "equipment": "Dumbbell",
+          "images": [
+            "muscle-guides/Dumbbell_Bench_Press-0.jpg",
+            "muscle-guides/Dumbbell_Bench_Press-1.jpg"
+          ],
+          "hold": false,
+          "movement": "dumbbell_bench_press"
+        },
+        {
+          "id": "Dumbbell_Flyes",
+          "name": "Dumbbell chest fly",
+          "cue": "Keep a gentle elbow bend and limit depth to a comfortable chest stretch.",
+          "equipment": "Dumbbell",
+          "images": [
+            "muscle-guides/Dumbbell_Flyes-0.jpg",
+            "muscle-guides/Dumbbell_Flyes-1.jpg"
+          ],
+          "hold": false,
+          "movement": "dumbbell_flyes"
+        },
+        {
+          "id": "Incline_Push-Up",
+          "name": "Incline push-up",
+          "cue": "Brace in a straight line and lower your chest toward a stable raised support.",
+          "equipment": "Bodyweight",
+          "images": [
+            "muscle-guides/Incline_Push-Up-0.jpg",
+            "muscle-guides/Incline_Push-Up-1.jpg"
+          ],
+          "hold": false,
+          "movement": "incline_push_up"
         }
       ]
     },
@@ -55,7 +166,9 @@
             "guides/Wide-Grip_Lat_Pulldown-0.jpg",
             "guides/Wide-Grip_Lat_Pulldown-1.jpg"
           ],
-          "hold": false
+          "hold": false,
+          "subgroup": "lats",
+          "movement": "vertical_pull"
         },
         {
           "id": "Seated_Cable_Rows",
@@ -66,7 +179,9 @@
             "guides/Seated_Cable_Rows-0.jpg",
             "guides/Seated_Cable_Rows-1.jpg"
           ],
-          "hold": false
+          "hold": false,
+          "subgroup": "mid_upper_back",
+          "movement": "row"
         },
         {
           "id": "One-Arm_Dumbbell_Row",
@@ -77,7 +192,173 @@
             "guides/One-Arm_Dumbbell_Row-0.jpg",
             "guides/One-Arm_Dumbbell_Row-1.jpg"
           ],
-          "hold": false
+          "hold": false,
+          "subgroup": "mid_upper_back",
+          "movement": "row"
+        },
+        {
+          "id": "Pullups",
+          "name": "Pull-ups",
+          "cue": "Use an overhand grip; bring your elbows down without swinging.",
+          "equipment": "Bodyweight",
+          "images": [
+            "muscle-guides/Pullups-0.jpg",
+            "muscle-guides/Pullups-1.jpg"
+          ],
+          "hold": false,
+          "subgroup": "lats",
+          "movement": "vertical_pull"
+        },
+        {
+          "id": "V-Bar_Pullup",
+          "name": "Neutral-grip pull-ups",
+          "cue": "Use secure parallel handles or a secured V-bar, with palms facing each other.",
+          "equipment": "Bodyweight",
+          "images": [
+            "muscle-guides/V-Bar_Pullup-0.jpg",
+            "muscle-guides/V-Bar_Pullup-1.jpg"
+          ],
+          "hold": false,
+          "subgroup": "lats",
+          "movement": "vertical_pull"
+        },
+        {
+          "id": "Bent_Over_Barbell_Row",
+          "name": "Barbell row",
+          "cue": "Hinge and brace; row toward your lower ribs without jerking your torso.",
+          "equipment": "Barbell",
+          "images": [
+            "muscle-guides/Bent_Over_Barbell_Row-0.jpg",
+            "muscle-guides/Bent_Over_Barbell_Row-1.jpg"
+          ],
+          "hold": false,
+          "subgroup": "mid_upper_back",
+          "movement": "row"
+        },
+        {
+          "id": "Lying_T-Bar_Row",
+          "name": "Chest-supported T-bar row",
+          "cue": "Keep your chest against the pad and row without lifting your torso.",
+          "equipment": "Machine",
+          "images": [
+            "muscle-guides/Lying_T-Bar_Row-0.jpg",
+            "muscle-guides/Lying_T-Bar_Row-1.jpg"
+          ],
+          "hold": false,
+          "subgroup": "mid_upper_back",
+          "movement": "row"
+        },
+        {
+          "id": "T-Bar_Row_with_Handle",
+          "name": "T-bar row",
+          "cue": "Hinge and brace as you pull the handle toward your ribs.",
+          "equipment": "Barbell",
+          "images": [
+            "muscle-guides/T-Bar_Row_with_Handle-0.jpg",
+            "muscle-guides/T-Bar_Row_with_Handle-1.jpg"
+          ],
+          "hold": false,
+          "subgroup": "mid_upper_back",
+          "movement": "row"
+        },
+        {
+          "id": "Dumbbell_Incline_Row",
+          "name": "Chest-supported dumbbell row",
+          "cue": "Stay against the incline pad; draw your elbows behind your torso.",
+          "equipment": "Dumbbell",
+          "images": [
+            "muscle-guides/Dumbbell_Incline_Row-0.jpg",
+            "muscle-guides/Dumbbell_Incline_Row-1.jpg"
+          ],
+          "hold": false,
+          "subgroup": "mid_upper_back",
+          "movement": "row"
+        },
+        {
+          "id": "Straight-Arm_Pulldown",
+          "name": "Straight-arm pulldown",
+          "cue": "Keep your elbows softly bent and sweep the bar toward your thighs.",
+          "equipment": "Cable",
+          "images": [
+            "muscle-guides/Straight-Arm_Pulldown-0.jpg",
+            "muscle-guides/Straight-Arm_Pulldown-1.jpg"
+          ],
+          "hold": false,
+          "subgroup": "lats",
+          "movement": "straight_arm_pull"
+        },
+        {
+          "id": "One_Arm_Lat_Pulldown",
+          "name": "Single-arm lat pulldown",
+          "cue": "Draw your elbow down toward your side without leaning or twisting.",
+          "equipment": "Cable",
+          "images": [
+            "muscle-guides/One_Arm_Lat_Pulldown-0.jpg",
+            "muscle-guides/One_Arm_Lat_Pulldown-1.jpg"
+          ],
+          "hold": false,
+          "subgroup": "lats",
+          "movement": "vertical_pull"
+        },
+        {
+          "id": "Hyperextensions_Back_Extensions",
+          "name": "Back extension",
+          "cue": "Set the pad below your hips, hinge, and stop when your body forms a straight line.",
+          "equipment": "Other",
+          "images": [
+            "muscle-guides/Hyperextensions_Back_Extensions-0.jpg",
+            "muscle-guides/Hyperextensions_Back_Extensions-1.jpg"
+          ],
+          "hold": false,
+          "subgroup": "lower_back",
+          "movement": "back_extension"
+        },
+        {
+          "id": "Hyperextensions_With_No_Hyperextension_Bench",
+          "name": "Flat-bench back extension",
+          "cue": "Use a stable bench and secured feet; hinge and stop at a neutral trunk.",
+          "equipment": "Bodyweight",
+          "images": [
+            "muscle-guides/Hyperextensions_With_No_Hyperextension_Bench-0.jpg",
+            "muscle-guides/Hyperextensions_With_No_Hyperextension_Bench-1.jpg"
+          ],
+          "hold": false,
+          "subgroup": "lower_back",
+          "movement": "back_extension"
+        },
+        {
+          "id": "Barbell_Deadlift",
+          "name": "Barbell deadlift",
+          "cue": "Brace, keep the bar close, and stand tall without leaning back.",
+          "equipment": "Barbell",
+          "images": [
+            "muscle-guides/Barbell_Deadlift-0.jpg",
+            "muscle-guides/Barbell_Deadlift-1.jpg"
+          ],
+          "hold": false,
+          "subgroup": "lower_back",
+          "movement": "deadlift"
+        }
+      ],
+      "subgroups": [
+        {
+          "id": "lats",
+          "name": "Lats"
+        },
+        {
+          "id": "mid_upper_back",
+          "name": "Mid / upper back"
+        },
+        {
+          "id": "lower_back",
+          "name": "Lower back"
+        }
+      ],
+      "crossLinks": [
+        {
+          "label": "Rear delts (shoulders)",
+          "group": "shoulders",
+          "subgroup": "rear_delts"
         }
       ]
     },
@@ -95,7 +376,9 @@
             "guides/Dumbbell_Shoulder_Press-0.jpg",
             "guides/Dumbbell_Shoulder_Press-1.jpg"
           ],
-          "hold": false
+          "hold": false,
+          "subgroup": "front_delts",
+          "movement": "shoulder_press"
         },
         {
           "id": "Side_Lateral_Raise",
@@ -106,7 +389,9 @@
             "guides/Side_Lateral_Raise-0.jpg",
             "guides/Side_Lateral_Raise-1.jpg"
           ],
-          "hold": false
+          "hold": false,
+          "subgroup": "lateral_delts",
+          "movement": "lateral_raise"
         },
         {
           "id": "Reverse_Machine_Flyes",
@@ -117,7 +402,140 @@
             "guides/Reverse_Machine_Flyes-0.jpg",
             "guides/Reverse_Machine_Flyes-1.jpg"
           ],
-          "hold": false
+          "hold": false,
+          "subgroup": "rear_delts",
+          "movement": "rear_delt"
+        },
+        {
+          "id": "Standing_Military_Press",
+          "name": "Standing overhead press",
+          "cue": "Keep ribs over hips and press the bar overhead without leaning back.",
+          "equipment": "Barbell",
+          "images": [
+            "muscle-guides/Standing_Military_Press-0.jpg",
+            "muscle-guides/Standing_Military_Press-1.jpg"
+          ],
+          "hold": false,
+          "subgroup": "front_delts",
+          "movement": "shoulder_press"
+        },
+        {
+          "id": "Face_Pull",
+          "name": "Face pulls",
+          "cue": "Pull the rope toward eye level with elbows out; avoid shrugging.",
+          "equipment": "Cable",
+          "images": [
+            "muscle-guides/Face_Pull-0.jpg",
+            "muscle-guides/Face_Pull-1.jpg"
+          ],
+          "hold": false,
+          "subgroup": "rear_delts",
+          "movement": "rear_delt"
+        },
+        {
+          "id": "Reverse_Flyes",
+          "name": "Dumbbell rear-delt fly",
+          "cue": "Hinge, keep a slight elbow bend, and lift the arms out without swinging.",
+          "equipment": "Dumbbell",
+          "images": [
+            "muscle-guides/Reverse_Flyes-0.jpg",
+            "muscle-guides/Reverse_Flyes-1.jpg"
+          ],
+          "hold": false,
+          "subgroup": "rear_delts",
+          "movement": "rear_delt"
+        },
+        {
+          "id": "Cable_Rear_Delt_Fly",
+          "name": "Cable rear-delt fly",
+          "cue": "Open your arms at shoulder height without turning the torso.",
+          "equipment": "Cable",
+          "images": [
+            "muscle-guides/Cable_Rear_Delt_Fly-0.jpg",
+            "muscle-guides/Cable_Rear_Delt_Fly-1.jpg"
+          ],
+          "hold": false,
+          "subgroup": "rear_delts",
+          "movement": "rear_delt"
+        },
+        {
+          "id": "Seated_Bent-Over_Rear_Delt_Raise",
+          "name": "Seated rear-delt raise",
+          "cue": "Hinge over your thighs and raise the dumbbells out with soft elbows.",
+          "equipment": "Dumbbell",
+          "images": [
+            "muscle-guides/Seated_Bent-Over_Rear_Delt_Raise-0.jpg",
+            "muscle-guides/Seated_Bent-Over_Rear_Delt_Raise-1.jpg"
+          ],
+          "hold": false,
+          "subgroup": "rear_delts",
+          "movement": "rear_delt"
+        },
+        {
+          "id": "Front_Dumbbell_Raise",
+          "name": "Dumbbell front raise",
+          "cue": "Raise to about shoulder height without rocking or shrugging.",
+          "equipment": "Dumbbell",
+          "images": [
+            "muscle-guides/Front_Dumbbell_Raise-0.jpg",
+            "muscle-guides/Front_Dumbbell_Raise-1.jpg"
+          ],
+          "hold": false,
+          "subgroup": "front_delts",
+          "movement": "front_raise"
+        },
+        {
+          "id": "Front_Cable_Raise",
+          "name": "Cable front raise",
+          "cue": "Lead with the arm and keep your ribs still as the handle rises.",
+          "equipment": "Cable",
+          "images": [
+            "muscle-guides/Front_Cable_Raise-0.jpg",
+            "muscle-guides/Front_Cable_Raise-1.jpg"
+          ],
+          "hold": false,
+          "subgroup": "front_delts",
+          "movement": "front_raise"
+        },
+        {
+          "id": "Seated_Side_Lateral_Raise",
+          "name": "Seated lateral raise",
+          "cue": "Stay seated and lift out to your sides with soft elbows.",
+          "equipment": "Dumbbell",
+          "images": [
+            "muscle-guides/Seated_Side_Lateral_Raise-0.jpg",
+            "muscle-guides/Seated_Side_Lateral_Raise-1.jpg"
+          ],
+          "hold": false,
+          "subgroup": "lateral_delts",
+          "movement": "lateral_raise"
+        },
+        {
+          "id": "Cable_Seated_Lateral_Raise",
+          "name": "Seated cable lateral raise",
+          "cue": "Lift out against the cable without tilting or shrugging.",
+          "equipment": "Cable",
+          "images": [
+            "muscle-guides/Cable_Seated_Lateral_Raise-0.jpg",
+            "muscle-guides/Cable_Seated_Lateral_Raise-1.jpg"
+          ],
+          "hold": false,
+          "subgroup": "lateral_delts",
+          "movement": "lateral_raise"
+        }
+      ],
+      "subgroups": [
+        {
+          "id": "front_delts",
+          "name": "Front delts"
+        },
+        {
+          "id": "lateral_delts",
+          "name": "Lateral delts"
+        },
+        {
+          "id": "rear_delts",
+          "name": "Rear delts"
         }
       ]
     },
@@ -135,7 +553,8 @@
             "guides/Dumbbell_Bicep_Curl-0.jpg",
             "guides/Dumbbell_Bicep_Curl-1.jpg"
           ],
-          "hold": false
+          "hold": false,
+          "movement": "dumbbell_bicep_curl"
         },
         {
           "id": "Hammer_Curls",
@@ -146,7 +565,128 @@
             "guides/Hammer_Curls-0.jpg",
             "guides/Hammer_Curls-1.jpg"
           ],
-          "hold": false
+          "hold": false,
+          "movement": "hammer_curls"
+        },
+        {
+          "id": "Barbell_Curl",
+          "name": "Barbell curl",
+          "cue": "Keep your upper arms close to your sides; lower the bar slowly.",
+          "equipment": "Barbell",
+          "images": [
+            "muscle-guides/Barbell_Curl-0.jpg",
+            "muscle-guides/Barbell_Curl-1.jpg"
+          ],
+          "hold": false,
+          "movement": "barbell_curl"
+        },
+        {
+          "id": "EZ-Bar_Curl",
+          "name": "EZ-bar curl",
+          "cue": "Hold the angled grips and bend your elbows without leaning back.",
+          "equipment": "EZ bar",
+          "images": [
+            "muscle-guides/EZ-Bar_Curl-0.jpg",
+            "muscle-guides/EZ-Bar_Curl-1.jpg"
+          ],
+          "hold": false,
+          "movement": "ez_bar_curl"
+        },
+        {
+          "id": "Incline_Dumbbell_Curl",
+          "name": "Incline dumbbell curl",
+          "cue": "Let your upper arms hang from the incline bench; curl without bringing your elbows forward.",
+          "equipment": "Dumbbell",
+          "images": [
+            "muscle-guides/Incline_Dumbbell_Curl-0.jpg",
+            "muscle-guides/Incline_Dumbbell_Curl-1.jpg"
+          ],
+          "hold": false,
+          "movement": "incline_dumbbell_curl"
+        },
+        {
+          "id": "Concentration_Curls",
+          "name": "Concentration curl",
+          "cue": "Brace the upper arm against your inner thigh; lower without twisting.",
+          "equipment": "Dumbbell",
+          "images": [
+            "muscle-guides/Concentration_Curls-0.jpg",
+            "muscle-guides/Concentration_Curls-1.jpg"
+          ],
+          "hold": false,
+          "movement": "concentration_curls"
+        },
+        {
+          "id": "Preacher_Curl",
+          "name": "Preacher curl",
+          "cue": "Keep the backs of your upper arms on the pad; avoid dropping into the bottom.",
+          "equipment": "Barbell",
+          "images": [
+            "muscle-guides/Preacher_Curl-0.jpg",
+            "muscle-guides/Preacher_Curl-1.jpg"
+          ],
+          "hold": false,
+          "movement": "preacher_curl"
+        },
+        {
+          "id": "Standing_Biceps_Cable_Curl",
+          "name": "Standing cable curl",
+          "cue": "Face the low pulley and curl without moving your shoulders.",
+          "equipment": "Cable",
+          "images": [
+            "muscle-guides/Standing_Biceps_Cable_Curl-0.jpg",
+            "muscle-guides/Standing_Biceps_Cable_Curl-1.jpg"
+          ],
+          "hold": false,
+          "movement": "standing_biceps_cable_curl"
+        },
+        {
+          "id": "Machine_Bicep_Curl",
+          "name": "Machine biceps curl",
+          "cue": "Align your elbows with the machine pivot before starting.",
+          "equipment": "Machine",
+          "images": [
+            "muscle-guides/Machine_Bicep_Curl-0.jpg",
+            "muscle-guides/Machine_Bicep_Curl-1.jpg"
+          ],
+          "hold": false,
+          "movement": "machine_bicep_curl"
+        },
+        {
+          "id": "Cross_Body_Hammer_Curl",
+          "name": "Cross-body hammer curl",
+          "cue": "Keep your palm facing inward and curl toward the opposite shoulder.",
+          "equipment": "Dumbbell",
+          "images": [
+            "muscle-guides/Cross_Body_Hammer_Curl-0.jpg",
+            "muscle-guides/Cross_Body_Hammer_Curl-1.jpg"
+          ],
+          "hold": false,
+          "movement": "cross_body_hammer_curl"
+        },
+        {
+          "id": "Spider_Curl",
+          "name": "Spider curl",
+          "cue": "Keep your chest on the incline pad and let your upper arms hang; curl without swinging.",
+          "equipment": "EZ bar",
+          "images": [
+            "muscle-guides/Spider_Curl-0.jpg",
+            "muscle-guides/Spider_Curl-1.jpg"
+          ],
+          "hold": false,
+          "movement": "spider_curl"
+        },
+        {
+          "id": "Zottman_Curl",
+          "name": "Zottman curl",
+          "cue": "Curl palms up, turn palms down at the top, and lower slowly.",
+          "equipment": "Dumbbell",
+          "images": [
+            "muscle-guides/Zottman_Curl-0.jpg",
+            "muscle-guides/Zottman_Curl-1.jpg"
+          ],
+          "hold": false,
+          "movement": "zottman_curl"
         }
       ]
     },
@@ -164,7 +704,8 @@
             "guides/Triceps_Pushdown_-_Rope_Attachment-0.jpg",
             "guides/Triceps_Pushdown_-_Rope_Attachment-1.jpg"
           ],
-          "hold": false
+          "hold": false,
+          "movement": "triceps_pushdown___rope_attachment"
         },
         {
           "id": "Seated_Triceps_Press",
@@ -175,7 +716,116 @@
             "guides/Seated_Triceps_Press-0.jpg",
             "guides/Seated_Triceps_Press-1.jpg"
           ],
-          "hold": false
+          "hold": false,
+          "movement": "seated_triceps_press"
+        },
+        {
+          "id": "Triceps_Pushdown",
+          "name": "Straight-bar pushdown",
+          "cue": "Pin your upper arms at your sides and extend without leaning on the bar.",
+          "equipment": "Cable",
+          "images": [
+            "muscle-guides/Triceps_Pushdown-0.jpg",
+            "muscle-guides/Triceps_Pushdown-1.jpg"
+          ],
+          "hold": false,
+          "movement": "triceps_pushdown"
+        },
+        {
+          "id": "Triceps_Pushdown_-_V-Bar_Attachment",
+          "name": "V-bar pushdown",
+          "cue": "Keep the elbows still and finish with straight arms without shrugging.",
+          "equipment": "Cable",
+          "images": [
+            "muscle-guides/Triceps_Pushdown_-_V-Bar_Attachment-0.jpg",
+            "muscle-guides/Triceps_Pushdown_-_V-Bar_Attachment-1.jpg"
+          ],
+          "hold": false,
+          "movement": "triceps_pushdown___v_bar_attachment"
+        },
+        {
+          "id": "Cable_Rope_Overhead_Triceps_Extension",
+          "name": "Cable overhead triceps extension",
+          "cue": "Brace your ribs and extend the elbows without letting the upper arms drift.",
+          "equipment": "Cable",
+          "images": [
+            "muscle-guides/Cable_Rope_Overhead_Triceps_Extension-0.jpg",
+            "muscle-guides/Cable_Rope_Overhead_Triceps_Extension-1.jpg"
+          ],
+          "hold": false,
+          "movement": "cable_rope_overhead_triceps_extension"
+        },
+        {
+          "id": "Standing_One-Arm_Dumbbell_Triceps_Extension",
+          "name": "Single-arm overhead extension",
+          "cue": "Keep the upper arm steady beside your head and move only at the elbow.",
+          "equipment": "Dumbbell",
+          "images": [
+            "muscle-guides/Standing_One-Arm_Dumbbell_Triceps_Extension-0.jpg",
+            "muscle-guides/Standing_One-Arm_Dumbbell_Triceps_Extension-1.jpg"
+          ],
+          "hold": false,
+          "movement": "standing_one_arm_dumbbell_triceps_extension"
+        },
+        {
+          "id": "EZ-Bar_Skullcrusher",
+          "name": "EZ-bar skull crusher",
+          "cue": "Keep the upper arms steady and lower the bar under control.",
+          "equipment": "EZ bar",
+          "images": [
+            "muscle-guides/EZ-Bar_Skullcrusher-0.jpg",
+            "muscle-guides/EZ-Bar_Skullcrusher-1.jpg"
+          ],
+          "hold": false,
+          "movement": "ez_bar_skullcrusher"
+        },
+        {
+          "id": "Lying_Dumbbell_Tricep_Extension",
+          "name": "Lying dumbbell triceps extension",
+          "cue": "Bend the elbows to lower the dumbbells beside your head; keep upper arms still.",
+          "equipment": "Dumbbell",
+          "images": [
+            "muscle-guides/Lying_Dumbbell_Tricep_Extension-0.jpg",
+            "muscle-guides/Lying_Dumbbell_Tricep_Extension-1.jpg"
+          ],
+          "hold": false,
+          "movement": "lying_dumbbell_tricep_extension"
+        },
+        {
+          "id": "Tricep_Dumbbell_Kickback",
+          "name": "Dumbbell kickback",
+          "cue": "Hinge, keep your upper arm beside your torso, and straighten your elbow.",
+          "equipment": "Dumbbell",
+          "images": [
+            "muscle-guides/Tricep_Dumbbell_Kickback-0.jpg",
+            "muscle-guides/Tricep_Dumbbell_Kickback-1.jpg"
+          ],
+          "hold": false,
+          "movement": "tricep_dumbbell_kickback"
+        },
+        {
+          "id": "Close-Grip_Barbell_Bench_Press",
+          "name": "Close-grip bench press",
+          "cue": "Use a comfortable narrow grip; lower with elbows close and press smoothly.",
+          "equipment": "Barbell",
+          "images": [
+            "muscle-guides/Close-Grip_Barbell_Bench_Press-0.jpg",
+            "muscle-guides/Close-Grip_Barbell_Bench_Press-1.jpg"
+          ],
+          "hold": false,
+          "movement": "close_grip_barbell_bench_press"
+        },
+        {
+          "id": "Machine_Triceps_Extension",
+          "name": "Machine triceps extension",
+          "cue": "Line your elbows up with the machine pivot and straighten them without lifting your shoulders.",
+          "equipment": "Machine",
+          "images": [
+            "muscle-guides/Machine_Triceps_Extension-0.jpg",
+            "muscle-guides/Machine_Triceps_Extension-1.jpg"
+          ],
+          "hold": false,
+          "movement": "machine_triceps_extension"
         }
       ]
     },
@@ -193,7 +843,8 @@
             "muscle-guides/Seated_Dumbbell_Palms-Up_Wrist_Curl-0.jpg",
             "muscle-guides/Seated_Dumbbell_Palms-Up_Wrist_Curl-1.jpg"
           ],
-          "hold": false
+          "hold": false,
+          "movement": "seated_dumbbell_palms_up_wrist_curl"
         },
         {
           "id": "Seated_Dumbbell_Palms-Down_Wrist_Curl",
@@ -204,7 +855,129 @@
             "muscle-guides/Seated_Dumbbell_Palms-Down_Wrist_Curl-0.jpg",
             "muscle-guides/Seated_Dumbbell_Palms-Down_Wrist_Curl-1.jpg"
           ],
-          "hold": false
+          "hold": false,
+          "movement": "seated_dumbbell_palms_down_wrist_curl"
+        },
+        {
+          "id": "Cable_Wrist_Curl",
+          "name": "Cable wrist curl",
+          "cue": "Rest your forearms on the support and flex only your wrists.",
+          "equipment": "Cable",
+          "images": [
+            "muscle-guides/Cable_Wrist_Curl-0.jpg",
+            "muscle-guides/Cable_Wrist_Curl-1.jpg"
+          ],
+          "hold": false,
+          "movement": "cable_wrist_curl"
+        },
+        {
+          "id": "Dumbbell_Lying_Pronation",
+          "name": "Dumbbell forearm pronation",
+          "cue": "Use a light weight; rotate your forearm palm down without lifting your elbow.",
+          "equipment": "Dumbbell",
+          "images": [
+            "muscle-guides/Dumbbell_Lying_Pronation-0.jpg",
+            "muscle-guides/Dumbbell_Lying_Pronation-1.jpg"
+          ],
+          "hold": false,
+          "movement": "dumbbell_lying_pronation"
+        },
+        {
+          "id": "Dumbbell_Lying_Supination",
+          "name": "Dumbbell forearm supination",
+          "cue": "Use a light weight; turn your palm up without moving the upper arm.",
+          "equipment": "Dumbbell",
+          "images": [
+            "muscle-guides/Dumbbell_Lying_Supination-0.jpg",
+            "muscle-guides/Dumbbell_Lying_Supination-1.jpg"
+          ],
+          "hold": false,
+          "movement": "dumbbell_lying_supination"
+        },
+        {
+          "id": "Finger_Curls",
+          "name": "Barbell finger curl",
+          "cue": "Let the bar roll toward your fingers with control and close your grip to lift.",
+          "equipment": "Barbell",
+          "images": [
+            "muscle-guides/Finger_Curls-0.jpg",
+            "muscle-guides/Finger_Curls-1.jpg"
+          ],
+          "hold": false,
+          "movement": "finger_curls"
+        },
+        {
+          "id": "Palms-Down_Wrist_Curl_Over_A_Bench",
+          "name": "Barbell reverse wrist curl",
+          "cue": "Support your forearms and raise the backs of your hands without lifting your elbows.",
+          "equipment": "Barbell",
+          "images": [
+            "muscle-guides/Palms-Down_Wrist_Curl_Over_A_Bench-0.jpg",
+            "muscle-guides/Palms-Down_Wrist_Curl_Over_A_Bench-1.jpg"
+          ],
+          "hold": false,
+          "movement": "palms_down_wrist_curl_over_a_bench"
+        },
+        {
+          "id": "Palms-Up_Barbell_Wrist_Curl_Over_A_Bench",
+          "name": "Barbell wrist curl",
+          "cue": "Keep forearms supported and curl the wrists up smoothly.",
+          "equipment": "Barbell",
+          "images": [
+            "muscle-guides/Palms-Up_Barbell_Wrist_Curl_Over_A_Bench-0.jpg",
+            "muscle-guides/Palms-Up_Barbell_Wrist_Curl_Over_A_Bench-1.jpg"
+          ],
+          "hold": false,
+          "movement": "palms_up_barbell_wrist_curl_over_a_bench"
+        },
+        {
+          "id": "Plate_Pinch",
+          "name": "Plate pinch",
+          "cue": "Hold smooth plates securely between thumb and fingers; keep them clear of your feet.",
+          "equipment": "Other",
+          "images": [
+            "muscle-guides/Plate_Pinch-0.jpg",
+            "muscle-guides/Plate_Pinch-1.jpg"
+          ],
+          "hold": true,
+          "movement": "plate_pinch"
+        },
+        {
+          "id": "Standing_Palms-Up_Barbell_Behind_The_Back_Wrist_Curl",
+          "name": "Behind-the-back wrist curl",
+          "cue": "Keep elbows straight and curl the bar with the wrists, not the shoulders.",
+          "equipment": "Barbell",
+          "images": [
+            "muscle-guides/Standing_Palms-Up_Barbell_Behind_The_Back_Wrist_Curl-0.jpg",
+            "muscle-guides/Standing_Palms-Up_Barbell_Behind_The_Back_Wrist_Curl-1.jpg"
+          ],
+          "hold": false,
+          "movement": "standing_palms_up_barbell_behind_the_back_wrist_curl"
+        },
+        {
+          "id": "Wrist_Roller",
+          "name": "Wrist roller",
+          "cue": "Keep shoulders still and roll the rope up, then lower the weight under control.",
+          "equipment": "Other",
+          "images": [
+            "muscle-guides/Wrist_Roller-0.jpg",
+            "muscle-guides/Wrist_Roller-1.jpg"
+          ],
+          "hold": false,
+          "movement": "wrist_roller"
+        },
+        {
+          "id": "EZ_Bar_Reverse_Curl",
+          "name": "Pronated EZ-bar reverse curl",
+          "cue": "With palms down, hold the angled bar at about shoulder width. Curl without swinging or bending your wrists back.",
+          "equipment": "EZ bar",
+          "images": [
+            "muscle-guides/EZ_Bar_Reverse_Curl-0.jpg",
+            "muscle-guides/EZ_Bar_Reverse_Curl-1.jpg"
+          ],
+          "hold": false,
+          "source": "workout-original",
+          "movement": "reverse_curl"
         }
       ]
     },
@@ -222,7 +995,8 @@
             "muscle-guides/Plank-0.jpg",
             "muscle-guides/Plank-1.jpg"
           ],
-          "hold": true
+          "hold": true,
+          "movement": "plank"
         },
         {
           "id": "Reverse_Crunch",
@@ -233,7 +1007,118 @@
             "muscle-guides/Reverse_Crunch-0.jpg",
             "muscle-guides/Reverse_Crunch-1.jpg"
           ],
-          "hold": false
+          "hold": false,
+          "movement": "reverse_crunch"
+        },
+        {
+          "id": "Cable_Crunch",
+          "name": "Cable crunch",
+          "cue": "Kneel and curl your ribs toward your hips without pulling with your arms.",
+          "equipment": "Cable",
+          "images": [
+            "muscle-guides/Cable_Crunch-0.jpg",
+            "muscle-guides/Cable_Crunch-1.jpg"
+          ],
+          "hold": false,
+          "movement": "cable_crunch"
+        },
+        {
+          "id": "Ab_Roller",
+          "name": "Ab wheel rollout",
+          "cue": "Start kneeling and roll only as far as you can without arching your lower back.",
+          "equipment": "Other",
+          "images": [
+            "muscle-guides/Ab_Roller-0.jpg",
+            "muscle-guides/Ab_Roller-1.jpg"
+          ],
+          "hold": false,
+          "movement": "ab_roller"
+        },
+        {
+          "id": "Hanging_Leg_Raise",
+          "name": "Hanging leg raise",
+          "cue": "Lift straight legs with a controlled pelvic curl; do not swing.",
+          "equipment": "Bodyweight",
+          "images": [
+            "muscle-guides/Hanging_Leg_Raise-0.jpg",
+            "muscle-guides/Hanging_Leg_Raise-1.jpg"
+          ],
+          "hold": false,
+          "movement": "hanging_leg_raise",
+          "source": "workout-original"
+        },
+        {
+          "id": "Hanging_Knee_Raise",
+          "name": "Hanging knee raise",
+          "cue": "Hang still, bend your knees, and lift them toward your torso without swinging.",
+          "equipment": "Pull-up bar",
+          "images": [
+            "muscle-guides/Hanging_Knee_Raise-0.jpg",
+            "muscle-guides/Hanging_Knee_Raise-1.jpg"
+          ],
+          "hold": false,
+          "movement": "hanging_knee_raise",
+          "sourceId": "Hanging_Leg_Raise"
+        },
+        {
+          "id": "Dead_Bug",
+          "name": "Dead bug",
+          "cue": "Keep your ribs down and lower opposite arm and leg only while your back stays steady.",
+          "equipment": "Bodyweight",
+          "images": [
+            "muscle-guides/Dead_Bug-0.jpg",
+            "muscle-guides/Dead_Bug-1.jpg"
+          ],
+          "hold": false,
+          "movement": "dead_bug"
+        },
+        {
+          "id": "Pallof_Press",
+          "name": "Pallof press",
+          "cue": "Press the handle in front of you without letting the cable rotate your torso.",
+          "equipment": "Cable",
+          "images": [
+            "muscle-guides/Pallof_Press-0.jpg",
+            "muscle-guides/Pallof_Press-1.jpg"
+          ],
+          "hold": false,
+          "movement": "pallof_press"
+        },
+        {
+          "id": "Crunches",
+          "name": "Floor crunch",
+          "cue": "Curl your ribs toward your hips without pulling on your neck.",
+          "equipment": "Bodyweight",
+          "images": [
+            "muscle-guides/Crunches-0.jpg",
+            "muscle-guides/Crunches-1.jpg"
+          ],
+          "hold": false,
+          "movement": "crunches"
+        },
+        {
+          "id": "Cross-Body_Crunch",
+          "name": "Cross-body crunch",
+          "cue": "Curl one shoulder toward the opposite knee without yanking your neck.",
+          "equipment": "Bodyweight",
+          "images": [
+            "muscle-guides/Cross-Body_Crunch-0.jpg",
+            "muscle-guides/Cross-Body_Crunch-1.jpg"
+          ],
+          "hold": false,
+          "movement": "cross_body_crunch"
+        },
+        {
+          "id": "Side_Bridge",
+          "name": "Side plank",
+          "cue": "Stack your hips and keep your shoulder above your elbow.",
+          "equipment": "Bodyweight",
+          "images": [
+            "muscle-guides/Side_Bridge-0.jpg",
+            "muscle-guides/Side_Bridge-1.jpg"
+          ],
+          "hold": true,
+          "movement": "side_bridge"
         }
       ]
     },
@@ -251,7 +1136,8 @@
             "guides/Barbell_Squat-0.jpg",
             "guides/Barbell_Squat-1.jpg"
           ],
-          "hold": false
+          "hold": false,
+          "movement": "barbell_squat"
         },
         {
           "id": "Leg_Press",
@@ -262,7 +1148,8 @@
             "guides/Leg_Press-0.jpg",
             "guides/Leg_Press-1.jpg"
           ],
-          "hold": false
+          "hold": false,
+          "movement": "leg_press"
         },
         {
           "id": "Split_Squat_with_Dumbbells",
@@ -273,7 +1160,104 @@
             "guides/Split_Squat_with_Dumbbells-0.jpg",
             "guides/Split_Squat_with_Dumbbells-1.jpg"
           ],
-          "hold": false
+          "hold": false,
+          "movement": "split_squat_with_dumbbells"
+        },
+        {
+          "id": "Leg_Extensions",
+          "name": "Leg extension",
+          "cue": "Align your knees with the machine pivot and straighten without kicking.",
+          "equipment": "Machine",
+          "images": [
+            "muscle-guides/Leg_Extensions-0.jpg",
+            "muscle-guides/Leg_Extensions-1.jpg"
+          ],
+          "hold": false,
+          "movement": "leg_extensions"
+        },
+        {
+          "id": "Goblet_Squat",
+          "name": "Goblet squat",
+          "cue": "Hold the weight against your chest and keep your knees tracking over your toes.",
+          "equipment": "Kettlebells",
+          "images": [
+            "muscle-guides/Goblet_Squat-0.jpg",
+            "muscle-guides/Goblet_Squat-1.jpg"
+          ],
+          "hold": false,
+          "movement": "goblet_squat"
+        },
+        {
+          "id": "Front_Barbell_Squat",
+          "name": "Front squat",
+          "cue": "Keep your elbows high and the bar balanced over midfoot.",
+          "equipment": "Barbell",
+          "images": [
+            "muscle-guides/Front_Barbell_Squat-0.jpg",
+            "muscle-guides/Front_Barbell_Squat-1.jpg"
+          ],
+          "hold": false,
+          "movement": "front_barbell_squat"
+        },
+        {
+          "id": "Hack_Squat",
+          "name": "Hack squat",
+          "cue": "Keep your back on the pad and lower only as far as you can control.",
+          "equipment": "Machine",
+          "images": [
+            "muscle-guides/Hack_Squat-0.jpg",
+            "muscle-guides/Hack_Squat-1.jpg"
+          ],
+          "hold": false,
+          "movement": "hack_squat"
+        },
+        {
+          "id": "Bodyweight_Squat",
+          "name": "Bodyweight squat",
+          "cue": "Sit between your hips and keep your feet planted.",
+          "equipment": "Bodyweight",
+          "images": [
+            "muscle-guides/Bodyweight_Squat-0.jpg",
+            "muscle-guides/Bodyweight_Squat-1.jpg"
+          ],
+          "hold": false,
+          "movement": "bodyweight_squat"
+        },
+        {
+          "id": "Dumbbell_Rear_Lunge",
+          "name": "Dumbbell reverse lunge",
+          "cue": "Step back softly and push through the front foot to stand.",
+          "equipment": "Dumbbell",
+          "images": [
+            "muscle-guides/Dumbbell_Rear_Lunge-0.jpg",
+            "muscle-guides/Dumbbell_Rear_Lunge-1.jpg"
+          ],
+          "hold": false,
+          "movement": "dumbbell_rear_lunge"
+        },
+        {
+          "id": "Dumbbell_Step_Ups",
+          "name": "Dumbbell step-up",
+          "cue": "Plant your whole lead foot on a stable step and drive through it.",
+          "equipment": "Dumbbell",
+          "images": [
+            "muscle-guides/Dumbbell_Step_Ups-0.jpg",
+            "muscle-guides/Dumbbell_Step_Ups-1.jpg"
+          ],
+          "hold": false,
+          "movement": "dumbbell_step_ups"
+        },
+        {
+          "id": "Smith_Single-Leg_Split_Squat",
+          "name": "Smith machine Bulgarian split squat",
+          "cue": "Rest your rear foot on a bench and lower over the front foot.",
+          "equipment": "Machine",
+          "images": [
+            "muscle-guides/Smith_Single-Leg_Split_Squat-0.jpg",
+            "muscle-guides/Smith_Single-Leg_Split_Squat-1.jpg"
+          ],
+          "hold": false,
+          "movement": "smith_single_leg_split_squat"
         }
       ]
     },
@@ -291,7 +1275,8 @@
             "muscle-guides/Romanian_Deadlift-0.jpg",
             "muscle-guides/Romanian_Deadlift-1.jpg"
           ],
-          "hold": false
+          "hold": false,
+          "movement": "romanian_deadlift"
         },
         {
           "id": "Lying_Leg_Curls",
@@ -302,7 +1287,116 @@
             "muscle-guides/Lying_Leg_Curls-0.jpg",
             "muscle-guides/Lying_Leg_Curls-1.jpg"
           ],
-          "hold": false
+          "hold": false,
+          "movement": "lying_leg_curls"
+        },
+        {
+          "id": "Seated_Leg_Curl",
+          "name": "Seated leg curl",
+          "cue": "Adjust the pads, keep your hips against the seat, and curl your heels down.",
+          "equipment": "Machine",
+          "images": [
+            "muscle-guides/Seated_Leg_Curl-0.jpg",
+            "muscle-guides/Seated_Leg_Curl-1.jpg"
+          ],
+          "hold": false,
+          "movement": "seated_leg_curl"
+        },
+        {
+          "id": "Standing_Leg_Curl",
+          "name": "Standing leg curl",
+          "cue": "Keep your thigh still and bend the knee without leaning back.",
+          "equipment": "Machine",
+          "images": [
+            "muscle-guides/Standing_Leg_Curl-0.jpg",
+            "muscle-guides/Standing_Leg_Curl-1.jpg"
+          ],
+          "hold": false,
+          "movement": "standing_leg_curl"
+        },
+        {
+          "id": "Ball_Leg_Curl",
+          "name": "Stability-ball leg curl",
+          "cue": "Hold hips up and pull the ball in with your heels.",
+          "equipment": "Stability ball",
+          "images": [
+            "muscle-guides/Ball_Leg_Curl-0.jpg",
+            "muscle-guides/Ball_Leg_Curl-1.jpg"
+          ],
+          "hold": false,
+          "movement": "ball_leg_curl"
+        },
+        {
+          "id": "Seated_Band_Hamstring_Curl",
+          "name": "Seated band leg curl",
+          "cue": "Use a secure anchor and curl your heel back without moving your thigh.",
+          "equipment": "Other",
+          "images": [
+            "muscle-guides/Seated_Band_Hamstring_Curl-0.jpg",
+            "muscle-guides/Seated_Band_Hamstring_Curl-1.jpg"
+          ],
+          "hold": false,
+          "movement": "seated_band_hamstring_curl"
+        },
+        {
+          "id": "Platform_Hamstring_Slides",
+          "name": "Sliding leg curl",
+          "cue": "Keep hips lifted and slide both heels away and back under control.",
+          "equipment": "Other",
+          "images": [
+            "muscle-guides/Platform_Hamstring_Slides-0.jpg",
+            "muscle-guides/Platform_Hamstring_Slides-1.jpg"
+          ],
+          "hold": false,
+          "movement": "platform_hamstring_slides"
+        },
+        {
+          "id": "Floor_Glute-Ham_Raise",
+          "name": "Floor glute-ham raise",
+          "cue": "Secure your feet and lower slowly, catching yourself with your hands as needed.",
+          "equipment": "Bodyweight",
+          "images": [
+            "muscle-guides/Floor_Glute-Ham_Raise-0.jpg",
+            "muscle-guides/Floor_Glute-Ham_Raise-1.jpg"
+          ],
+          "hold": false,
+          "movement": "floor_glute_ham_raise"
+        },
+        {
+          "id": "Kettlebell_One-Legged_Deadlift",
+          "name": "Single-leg kettlebell deadlift",
+          "cue": "Hinge on one leg, keep your hips level, and bring the bell back up close to your body.",
+          "equipment": "Kettlebells",
+          "images": [
+            "muscle-guides/Kettlebell_One-Legged_Deadlift-0.jpg",
+            "muscle-guides/Kettlebell_One-Legged_Deadlift-1.jpg"
+          ],
+          "hold": false,
+          "movement": "kettlebell_one_legged_deadlift"
+        },
+        {
+          "id": "Stiff-Legged_Dumbbell_Deadlift",
+          "name": "Stiff-legged dumbbell deadlift",
+          "cue": "Keep a soft bend in your knees and hinge without rounding your back.",
+          "equipment": "Dumbbell",
+          "images": [
+            "muscle-guides/Stiff-Legged_Dumbbell_Deadlift-0.jpg",
+            "muscle-guides/Stiff-Legged_Dumbbell_Deadlift-1.jpg"
+          ],
+          "hold": false,
+          "movement": "stiff_legged_dumbbell_deadlift"
+        },
+        {
+          "id": "Reverse_Hyperextension",
+          "name": "Reverse hyperextension",
+          "cue": "Keep your trunk supported and raise your legs only to a neutral hip position.",
+          "equipment": "Machine",
+          "images": [
+            "muscle-guides/Reverse_Hyperextension-0.jpg",
+            "muscle-guides/Reverse_Hyperextension-1.jpg"
+          ],
+          "hold": false,
+          "movement": "reverse_hyperextension"
         }
       ]
     },
@@ -320,7 +1414,8 @@
             "muscle-guides/Barbell_Hip_Thrust-0.jpg",
             "muscle-guides/Barbell_Hip_Thrust-1.jpg"
           ],
-          "hold": false
+          "hold": false,
+          "movement": "barbell_hip_thrust"
         },
         {
           "id": "Single_Leg_Glute_Bridge",
@@ -331,7 +1426,116 @@
             "muscle-guides/Single_Leg_Glute_Bridge-0.jpg",
             "muscle-guides/Single_Leg_Glute_Bridge-1.jpg"
           ],
-          "hold": false
+          "hold": false,
+          "movement": "single_leg_glute_bridge"
+        },
+        {
+          "id": "Butt_Lift_Bridge",
+          "name": "Glute bridge",
+          "cue": "Drive through your feet and lift your hips without arching your back.",
+          "equipment": "Bodyweight",
+          "images": [
+            "muscle-guides/Butt_Lift_Bridge-0.jpg",
+            "muscle-guides/Butt_Lift_Bridge-1.jpg"
+          ],
+          "hold": false,
+          "movement": "butt_lift_bridge"
+        },
+        {
+          "id": "Barbell_Glute_Bridge",
+          "name": "Barbell glute bridge",
+          "cue": "Pad the bar, keep your ribs down, and drive your hips up from the floor.",
+          "equipment": "Barbell",
+          "images": [
+            "muscle-guides/Barbell_Glute_Bridge-0.jpg",
+            "muscle-guides/Barbell_Glute_Bridge-1.jpg"
+          ],
+          "hold": false,
+          "movement": "barbell_glute_bridge"
+        },
+        {
+          "id": "Physioball_Hip_Bridge",
+          "name": "Stability-ball hip bridge",
+          "cue": "Keep the ball stable and lift your hips without arching your back.",
+          "equipment": "Stability ball",
+          "images": [
+            "muscle-guides/Physioball_Hip_Bridge-0.jpg",
+            "muscle-guides/Physioball_Hip_Bridge-1.jpg"
+          ],
+          "hold": false,
+          "movement": "physioball_hip_bridge"
+        },
+        {
+          "id": "Glute_Kickback",
+          "name": "Quadruped glute kickback",
+          "cue": "Stay on hands and knees; lift one bent leg without rotating your hips.",
+          "equipment": "Bodyweight",
+          "images": [
+            "muscle-guides/Glute_Kickback-0.jpg",
+            "muscle-guides/Glute_Kickback-1.jpg"
+          ],
+          "hold": false,
+          "movement": "glute_kickback"
+        },
+        {
+          "id": "One-Legged_Cable_Kickback",
+          "name": "Cable glute kickback",
+          "cue": "Keep hips level and extend from the working hip without arching.",
+          "equipment": "Cable",
+          "images": [
+            "muscle-guides/One-Legged_Cable_Kickback-0.jpg",
+            "muscle-guides/One-Legged_Cable_Kickback-1.jpg"
+          ],
+          "hold": false,
+          "movement": "one_legged_cable_kickback"
+        },
+        {
+          "id": "Hip_Extension_with_Bands",
+          "name": "Standing band hip extension",
+          "cue": "Anchor the band securely and drive the working leg back without leaning.",
+          "equipment": "Bands",
+          "images": [
+            "muscle-guides/Hip_Extension_with_Bands-0.jpg",
+            "muscle-guides/Hip_Extension_with_Bands-1.jpg"
+          ],
+          "hold": false,
+          "movement": "hip_extension_with_bands"
+        },
+        {
+          "id": "Pull_Through",
+          "name": "Cable pull-through",
+          "cue": "Hinge away from the pulley and stand by squeezing your glutes.",
+          "equipment": "Cable",
+          "images": [
+            "muscle-guides/Pull_Through-0.jpg",
+            "muscle-guides/Pull_Through-1.jpg"
+          ],
+          "hold": false,
+          "movement": "pull_through"
+        },
+        {
+          "id": "Step-up_with_Knee_Raise",
+          "name": "Step-up with knee raise",
+          "cue": "Drive through the lead foot, balance at the top, then step down slowly.",
+          "equipment": "Bodyweight",
+          "images": [
+            "muscle-guides/Step-up_with_Knee_Raise-0.jpg",
+            "muscle-guides/Step-up_with_Knee_Raise-1.jpg"
+          ],
+          "hold": false,
+          "movement": "step_up_with_knee_raise"
+        },
+        {
+          "id": "Hip_Lift_with_Band",
+          "name": "Banded glute bridge",
+          "cue": "Secure the band over your hips and lift without arching your back.",
+          "equipment": "Bands",
+          "images": [
+            "muscle-guides/Hip_Lift_with_Band-0.jpg",
+            "muscle-guides/Hip_Lift_with_Band-1.jpg"
+          ],
+          "hold": false,
+          "movement": "hip_lift_with_band"
         }
       ]
     },
@@ -349,7 +1553,8 @@
             "guides/Standing_Calf_Raises-0.jpg",
             "guides/Standing_Calf_Raises-1.jpg"
           ],
-          "hold": false
+          "hold": false,
+          "movement": "standing_calf_raises"
         },
         {
           "id": "Seated_Calf_Raise",
@@ -360,7 +1565,116 @@
             "muscle-guides/Seated_Calf_Raise-0.jpg",
             "muscle-guides/Seated_Calf_Raise-1.jpg"
           ],
-          "hold": false
+          "hold": false,
+          "movement": "seated_calf_raise"
+        },
+        {
+          "id": "Barbell_Seated_Calf_Raise",
+          "name": "Barbell seated calf raise",
+          "cue": "Pad the bar over your thighs and lift your heels without bouncing.",
+          "equipment": "Barbell",
+          "images": [
+            "muscle-guides/Barbell_Seated_Calf_Raise-0.jpg",
+            "muscle-guides/Barbell_Seated_Calf_Raise-1.jpg"
+          ],
+          "hold": false,
+          "movement": "barbell_seated_calf_raise"
+        },
+        {
+          "id": "Dumbbell_Seated_One-Leg_Calf_Raise",
+          "name": "Seated single-leg dumbbell calf raise",
+          "cue": "Rest the dumbbell on your working thigh and raise the heel slowly.",
+          "equipment": "Dumbbell",
+          "images": [
+            "muscle-guides/Dumbbell_Seated_One-Leg_Calf_Raise-0.jpg",
+            "muscle-guides/Dumbbell_Seated_One-Leg_Calf_Raise-1.jpg"
+          ],
+          "hold": false,
+          "movement": "dumbbell_seated_one_leg_calf_raise"
+        },
+        {
+          "id": "Calf_Press_On_The_Leg_Press_Machine",
+          "name": "Leg-press calf raise",
+          "cue": "Keep the sled secure and move only your ankles; do not let your feet slide.",
+          "equipment": "Machine",
+          "images": [
+            "muscle-guides/Calf_Press_On_The_Leg_Press_Machine-0.jpg",
+            "muscle-guides/Calf_Press_On_The_Leg_Press_Machine-1.jpg"
+          ],
+          "hold": false,
+          "movement": "calf_press_on_the_leg_press_machine"
+        },
+        {
+          "id": "Donkey_Calf_Raises",
+          "name": "Donkey calf raise",
+          "cue": "Support your torso and move through the ankles without bouncing.",
+          "equipment": "Other",
+          "images": [
+            "muscle-guides/Donkey_Calf_Raises-0.jpg",
+            "muscle-guides/Donkey_Calf_Raises-1.jpg"
+          ],
+          "hold": false,
+          "movement": "donkey_calf_raises"
+        },
+        {
+          "id": "Calf_Raises_-_With_Bands",
+          "name": "Band calf raise",
+          "cue": "Keep the band securely under your forefeet and rise smoothly.",
+          "equipment": "Bands",
+          "images": [
+            "muscle-guides/Calf_Raises_-_With_Bands-0.jpg",
+            "muscle-guides/Calf_Raises_-_With_Bands-1.jpg"
+          ],
+          "hold": false,
+          "movement": "calf_raises___with_bands"
+        },
+        {
+          "id": "Smith_Machine_Calf_Raise",
+          "name": "Smith machine calf raise",
+          "cue": "Use the safeties and a stable step; lower and lift your heels under control.",
+          "equipment": "Machine",
+          "images": [
+            "muscle-guides/Smith_Machine_Calf_Raise-0.jpg",
+            "muscle-guides/Smith_Machine_Calf_Raise-1.jpg"
+          ],
+          "hold": false,
+          "movement": "smith_machine_calf_raise"
+        },
+        {
+          "id": "Standing_Dumbbell_Calf_Raise",
+          "name": "Standing dumbbell calf raise",
+          "cue": "Keep weights at your sides and raise your heels without leaning.",
+          "equipment": "Dumbbell",
+          "images": [
+            "muscle-guides/Standing_Dumbbell_Calf_Raise-0.jpg",
+            "muscle-guides/Standing_Dumbbell_Calf_Raise-1.jpg"
+          ],
+          "hold": false,
+          "movement": "standing_dumbbell_calf_raise"
+        },
+        {
+          "id": "Standing_Barbell_Calf_Raise",
+          "name": "Standing barbell calf raise",
+          "cue": "Brace under the bar and raise your heels evenly; use the rack safeties.",
+          "equipment": "Barbell",
+          "images": [
+            "muscle-guides/Standing_Barbell_Calf_Raise-0.jpg",
+            "muscle-guides/Standing_Barbell_Calf_Raise-1.jpg"
+          ],
+          "hold": false,
+          "movement": "standing_barbell_calf_raise"
+        },
+        {
+          "id": "Calf_Press",
+          "name": "Machine calf press",
+          "cue": "Keep knees steady and press through the balls of your feet with control.",
+          "equipment": "Machine",
+          "images": [
+            "muscle-guides/Calf_Press-0.jpg",
+            "muscle-guides/Calf_Press-1.jpg"
+          ],
+          "hold": false,
+          "movement": "calf_press"
         }
       ]
     }

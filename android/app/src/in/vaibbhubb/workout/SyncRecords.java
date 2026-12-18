@@ -48,8 +48,11 @@ final class SyncRecords {
                                 .put("intensity",intensity(j.optString("intensity")));
                         }else{
                             d.put("sets",j.getInt("sets"));
-                            if(j.has("totalReps"))d.put("totalReps",j.getInt("totalReps"));else d.put("reps",j.getInt("reps"));
-                            optional(d,"weightKg",j.optString("weight"),1000);
+                            if(j.has("totalSeconds"))d.put("totalSeconds",InputValues.whole(j.optString("totalSeconds"),1,3600));
+                            else{
+                                if(j.has("totalReps"))d.put("totalReps",j.getInt("totalReps"));else d.put("reps",j.getInt("reps"));
+                                optional(d,"weightKg",j.optString("weight"),1000);
+                            }
                         }
                         break;
                     case "sleep": d.put("hours",Double.parseDouble(InputValues.number(j.getString("hours"),0,24)));break;
@@ -86,11 +89,16 @@ final class SyncRecords {
                         j.put("activityType","cardio").put("cardioMinutes",InputValues.whole(d.optString("cardioMinutes"),0,600))
                             .put("intensity",intensity(d.optString("intensity")));
                     }else{
-                        boolean aggregated=d.has("totalReps");
-                        j.put("sets",InputValues.whole(d.optString("sets"),1,aggregated?4:100))
-                         .put("weight",remoteNumber(d,"weightKg",1000,false));
-                        if(aggregated)j.put("totalReps",InputValues.whole(d.optString("totalReps"),1,4000));
-                        else j.put("reps",InputValues.whole(d.optString("reps"),1,1000));
+                        boolean timed=d.has("totalSeconds"),aggregated=d.has("totalReps");
+                        j.put("sets",InputValues.whole(d.optString("sets"),1,timed||aggregated?4:100));
+                        if(timed){
+                            if(aggregated||d.has("reps")||d.has("weightKg"))throw new IllegalArgumentException("Invalid timed exercise");
+                            j.put("totalSeconds",InputValues.whole(d.optString("totalSeconds"),1,3600));
+                        }else{
+                            j.put("weight",remoteNumber(d,"weightKg",1000,false));
+                            if(aggregated)j.put("totalReps",InputValues.whole(d.optString("totalReps"),1,4000));
+                            else j.put("reps",InputValues.whole(d.optString("reps"),1,1000));
+                        }
                     }
                     break;
                 case "sleep":

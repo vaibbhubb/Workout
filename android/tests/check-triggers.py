@@ -18,6 +18,8 @@ assert 'automatic?"":limit(n,180),automatic?"":limit(p,220),automatic?"":limit(a
 assert 'button("Save meal",true,this::saveMeal)' in main and main.count('saveMeal')==2
 assert 'button("Choose photo",false,this::picker)' in main
 assert 'this::estimate)' in main
-assert 'JSONObject cardioDay=routine.optJSONObject(DAYS[day]);' in main
-assert 'renderDailyCardio(cardioDay);' in main and 'renderDailyCardio(routineDay);' not in main
+assert 'trainingCatalog.days.get(day)' in main
+assert 'program.minutes>0)renderDailyCardio(program)' in main
+assert 'training_cards_v1' not in main and main.count('training_cards_ppl_v1')==3
+assert 'Total reps (both sides)' in main and 'Total hold seconds' in main
 print('Manual sync, camera, gallery, no auto-save and manual estimate source guards passed')

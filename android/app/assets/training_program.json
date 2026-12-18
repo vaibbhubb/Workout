@@ -1,0 +1,342 @@
+{
+  "days": [
+    {
+      "title": "Push A",
+      "focus": "Chest focus",
+      "cardio": "Incline walk",
+      "minutes": 15,
+      "slots": [
+        {
+          "options": [
+            "Barbell_Bench_Press_-_Medium_Grip"
+          ],
+          "sets": 4,
+          "target": "6–8"
+        },
+        {
+          "options": [
+            "Incline_Dumbbell_Press"
+          ],
+          "sets": 3,
+          "target": "8–10"
+        },
+        {
+          "options": [
+            "Dumbbell_Shoulder_Press"
+          ],
+          "sets": 3,
+          "target": "8–10"
+        },
+        {
+          "options": [
+            "Cable_Crossover",
+            "Butterfly"
+          ],
+          "sets": 3,
+          "target": "12–15"
+        },
+        {
+          "options": [
+            "Side_Lateral_Raise"
+          ],
+          "sets": 3,
+          "target": "12–15"
+        },
+        {
+          "options": [
+            "Triceps_Pushdown_-_Rope_Attachment"
+          ],
+          "sets": 3,
+          "target": "10–12"
+        },
+        {
+          "options": [
+            "Cable_Crunch"
+          ],
+          "sets": 3,
+          "target": "12–15"
+        }
+      ]
+    },
+    {
+      "title": "Pull A",
+      "focus": "Back width",
+      "cardio": "Incline walk",
+      "minutes": 15,
+      "slots": [
+        {
+          "options": [
+            "Pullups"
+          ],
+          "sets": 4,
+          "target": "As many as possible",
+          "note": "Stop 1 rep short of failure."
+        },
+        {
+          "options": [
+            "Bent_Over_Barbell_Row"
+          ],
+          "sets": 3,
+          "target": "6–8"
+        },
+        {
+          "options": [
+            "Wide-Grip_Lat_Pulldown"
+          ],
+          "sets": 3,
+          "target": "10–12"
+        },
+        {
+          "options": [
+            "Face_Pull"
+          ],
+          "sets": 3,
+          "target": "15"
+        },
+        {
+          "options": [
+            "Dumbbell_Bicep_Curl"
+          ],
+          "sets": 3,
+          "target": "10–12"
+        },
+        {
+          "options": [
+            "Hanging_Knee_Raise"
+          ],
+          "sets": 3,
+          "target": "10–15"
+        }
+      ]
+    },
+    {
+      "title": "Legs A",
+      "focus": "Quads",
+      "cardio": "Easy cycling",
+      "minutes": 10,
+      "slots": [
+        {
+          "options": [
+            "Barbell_Squat"
+          ],
+          "sets": 4,
+          "target": "6–8"
+        },
+        {
+          "options": [
+            "Romanian_Deadlift"
+          ],
+          "sets": 3,
+          "target": "8–10"
+        },
+        {
+          "options": [
+            "Leg_Press"
+          ],
+          "sets": 3,
+          "target": "10–12"
+        },
+        {
+          "options": [
+            "Lying_Leg_Curls"
+          ],
+          "sets": 3,
+          "target": "12"
+        },
+        {
+          "options": [
+            "Standing_Calf_Raises"
+          ],
+          "sets": 4,
+          "target": "12–15"
+        },
+        {
+          "options": [
+            "Plank"
+          ],
+          "sets": 3,
+          "target": "30–45 sec",
+          "note": "",
+          "unit": "seconds"
+        }
+      ]
+    },
+    {
+      "title": "Push B",
+      "focus": "Shoulders + upper chest",
+      "cardio": "Incline walk",
+      "minutes": 15,
+      "slots": [
+        {
+          "options": [
+            "Standing_Military_Press"
+          ],
+          "sets": 4,
+          "target": "6–8"
+        },
+        {
+          "options": [
+            "Barbell_Incline_Bench_Press_-_Medium_Grip",
+            "Smith_Machine_Incline_Bench_Press"
+          ],
+          "sets": 3,
+          "target": "8–10"
+        },
+        {
+          "options": [
+            "Dips_-_Chest_Version"
+          ],
+          "sets": 3,
+          "target": "8–12",
+          "note": "Lean slightly forward."
+        },
+        {
+          "options": [
+            "Side_Lateral_Raise"
+          ],
+          "sets": 4,
+          "target": "12–15"
+        },
+        {
+          "options": [
+            "Low_Cable_Crossover"
+          ],
+          "sets": 3,
+          "target": "12–15"
+        },
+        {
+          "options": [
+            "Seated_Triceps_Press"
+          ],
+          "sets": 3,
+          "target": "10–12"
+        },
+        {
+          "options": [
+            "Ab_Roller"
+          ],
+          "sets": 3,
+          "target": "8–12"
+        }
+      ]
+    },
+    {
+      "title": "Pull B",
+      "focus": "Back thickness",
+      "cardio": "Incline walk",
+      "minutes": 15,
+      "slots": [
+        {
+          "options": [
+            "V-Bar_Pullup"
+          ],
+          "sets": 4,
+          "target": "As many as possible",
+          "note": "Neutral or close grip. Stop 1 rep short of failure."
+        },
+        {
+          "options": [
+            "Lying_T-Bar_Row",
+            "T-Bar_Row_with_Handle"
+          ],
+          "sets": 4,
+          "target": "8–10"
+        },
+        {
+          "options": [
+            "One-Arm_Dumbbell_Row"
+          ],
+          "sets": 3,
+          "target": "10",
+          "note": "Each arm.",
+          "unit": "each"
+        },
+        {
+          "options": [
+            "Reverse_Machine_Flyes"
+          ],
+          "sets": 3,
+          "target": "15"
+        },
+        {
+          "options": [
+            "Incline_Dumbbell_Curl"
+          ],
+          "sets": 3,
+          "target": "10–12"
+        },
+        {
+          "options": [
+            "Hammer_Curls"
+          ],
+          "sets": 2,
+          "target": "12"
+        },
+        {
+          "options": [
+            "Hanging_Leg_Raise"
+          ],
+          "sets": 3,
+          "target": "8–12"
+        }
+      ]
+    },
+    {
+      "title": "Arms & Wrists",
+      "focus": "Biceps, triceps & forearms",
+      "cardio": "Easy cycling",
+      "minutes": 10,
+      "slots": [
+        {
+          "options": [
+            "Standing_Biceps_Cable_Curl"
+          ],
+          "sets": 2,
+          "target": "12–15"
+        },
+        {
+          "options": [
+            "EZ_Bar_Reverse_Curl"
+          ],
+          "sets": 2,
+          "target": "12–15"
+        },
+        {
+          "options": [
+            "Triceps_Pushdown_-_Rope_Attachment"
+          ],
+          "sets": 3,
+          "target": "10–12"
+        },
+        {
+          "options": [
+            "Cable_Rope_Overhead_Triceps_Extension"
+          ],
+          "sets": 3,
+          "target": "12–15"
+        },
+        {
+          "options": [
+            "Seated_Dumbbell_Palms-Up_Wrist_Curl"
+          ],
+          "sets": 2,
+          "target": "15–20"
+        },
+        {
+          "options": [
+            "Seated_Dumbbell_Palms-Down_Wrist_Curl"
+          ],
+          "sets": 2,
+          "target": "15–20"
+        }
+      ]
+    },
+    {
+      "title": "Rest day",
+      "focus": "Rest and recover",
+      "cardio": "",
+      "minutes": 0,
+      "slots": []
+    }
+  ]
+}

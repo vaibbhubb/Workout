@@ -30,9 +30,9 @@ The app works without a website token for local logging. If you're updating Work
 
 ## Recording a session
 
-Open **Workout** for four illustrated exercise cards on each training day. Scroll down for the next card. Swipe across the photos (or tap the arrows) to swap only that card. Tap a star to set the number of completed sets, enter the total reps and optional weight, then tap **Save workout**. Only completed cards are saved, and switching screens does not sync your draft.
+Open **Workout** for the illustrated weekly plan: Push A, Pull A, Legs A, Push B, Pull B, Arms & Wrists, then Sunday rest. Scroll for all prescribed exercises and the separate cardio target. Swipe photos or tap the arrows on rows that list a prescribed alternative. Tap a star to record completed sets, enter total reps (both sides for one-sided exercises) and optional weight, then tap **Save workout**. For a plank, enter total hold seconds; no reps or weight are recorded. Only completed cards are saved, and switching screens does not sync your draft.
 
-New entries store the total reps you entered; older entries keep their original per-set details. For example, 10 + 12 + 15 reps gives 37 total reps. At 25 kg, that is 925 kg of recorded volume.
+New entries store the actual total reps or hold seconds you entered; older entries keep their original per-set details. Save any open workout draft before installing the new schedule. Previous draft data stays on the device separately from the new plan. For example, 10 + 12 + 15 reps gives 37 total reps. At 25 kg, that is 925 kg of recorded volume.
 
 ## Sync and recovery
 
@@ -56,7 +56,7 @@ For browser tests start node tests/dev-server.mjs from cloud, then run node test
 ## Release checks
 
 1. Confirm the APK signing certificate matches the installed release. Use an in-place upgrade.
-2. For an existing Worker keep the deployed configuration and secrets. Copy updated public assets into the existing cloud project. Check the Worker name and D1 binding before deploying. The repository configuration contains placeholders.
+2. Deploy the Worker that supports timed holds before distributing the new APK. Timed rows are stored in the existing D1 JSON column; there is no new database migration. For an existing Worker keep the deployed configuration and secrets. Copy updated public assets into the existing cloud project. Check the Worker name and D1 binding before deploying. The repository configuration contains placeholders.
 3. Confirm signed-out requests to /api/logs receive HTTP 401. Save two dummy sets on Android. Refresh the website and verify both counts. Edit one set on the website, sync Android and verify the edit. Delete only test records.
 4. For the dedicated proxy, verify the configured custom origin and both rewrites. Repeat the access and sync tests before switching clients.
 

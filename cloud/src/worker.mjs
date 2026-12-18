@@ -115,12 +115,15 @@ export function validateRecord(record, now=Date.now()) {
         cardioMinutes:asNumber(d.cardioMinutes,0,600,true), intensity:d.intensity};
     } else {
       if(d.activityType !== undefined && d.activityType !== 'strength') throw problem(400,'Invalid workout type.');
-      const aggregated=Object.hasOwn(d,'totalReps');
+      const timed=Object.hasOwn(d,'totalSeconds'),aggregated=Object.hasOwn(d,'totalReps');
+      if(timed&&(aggregated||Object.hasOwn(d,'reps')||Object.hasOwn(d,'weightKg'))) throw problem(400,'Timed sets accept seconds only, without reps or weight.');
       if(aggregated && Object.hasOwn(d,'reps')) throw problem(400,'Enter total reps or reps per set, not both.');
       clean.data={
-        ...shared, name:asText(d.name,160,true), sets:asNumber(d.sets,1,aggregated?4:100,true),
-        ...(aggregated?{totalReps:asNumber(d.totalReps,1,4000,true)}:{reps:asNumber(d.reps,1,1000,true)}),
-        weightKg:asNumber(d.weightKg,0,aggregated?1000:1500,false,true),
+        ...shared, name:asText(d.name,160,true), sets:asNumber(d.sets,1,timed||aggregated?4:100,true),
+        ...(timed?{totalSeconds:asNumber(d.totalSeconds,1,3600,true)}:{
+          ...(aggregated?{totalReps:asNumber(d.totalReps,1,4000,true)}:{reps:asNumber(d.reps,1,1000,true)}),
+          weightKg:asNumber(d.weightKg,0,aggregated?1000:1500,false,true),
+        }),
         ...(d.activityType === 'strength' ? {activityType:'strength'} : {}),
       };
     }
@@ -183,7 +186,10 @@ export async function handle(request, env) {
     // Older Android decoders require reps per set and would reject an entire
     // response containing aggregate rows. Keep those devices working without
     // inventing values: the records remain visible on web and updated clients.
-    const wantsAggregates=!auth || request.headers.get('X-Workout-Record-Format')==='aggregate-v1';
+    const format=request.headers.get('X-Workout-Record-Format');
+    const wantsTimed=!auth||format==='timed-v1';
+    const wantsAggregates=wantsTimed||format==='aggregate-v1';
+    if(!wantsTimed) result.records=result.records.filter(r=>!Object.hasOwn(r.data,'totalSeconds'));
     if(!wantsAggregates) result.records=result.records.filter(r=>!Object.hasOwn(r.data,'totalReps'));
     return json(result);
   } catch(e) {
