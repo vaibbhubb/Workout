@@ -87,9 +87,9 @@ public final class SyncChecks {
         TrainingCards.Day monday=cards.days.get(0);
         TrainingCards draft=new TrainingCards(date,monday,null);
         same(draft.records().length(),0);
-        TrainingCards.Card first=draft.cards.get(0),fly=draft.cards.get(3);
+        TrainingCards.Card first=draft.cards.get(0),flyCard=draft.cards.get(3);
         first.sets=3;first.reps="37";first.kg="20";
-        fly.sets=2;fly.reps="18";
+        flyCard.sets=2;flyCard.reps="18";
         assert_(!draft.replace(0,monday.slots.get(1).options.get(0)));
         JSONObject aggregate=draft.records().getJSONObject(0);
         same(aggregate.getInt("totalReps"),37);assert_(!aggregate.has("reps"));
@@ -103,10 +103,10 @@ public final class SyncChecks {
         assert_(draft.replace(3,monday.slots.get(3).options.get(1)));
         same(draft.cards.get(3).sets,0);same(draft.cards.get(3).reps,"");same(draft.cards.get(3).kg,"");
         same(draft.cards.get(0).reps,"37");same(draft.records().length(),1);
-        TrainingCards legs=new TrainingCards(date,cards.days.get(2),null);
-        TrainingCards.Card plank=legs.cards.get(5);assert_(plank.slot.timed());
+        TrainingCards legDay=new TrainingCards(date,cards.days.get(2),null);
+        TrainingCards.Card plank=legDay.cards.get(5);assert_(plank.slot.timed());
         plank.sets=4;plank.reps="105";assert_(!plank.ready());plank.sets=3;
-        JSONObject hold=SyncRecords.decode(SyncRecords.encode(legs.records())).getJSONObject(0);
+        JSONObject hold=SyncRecords.decode(SyncRecords.encode(legDay.records())).getJSONObject(0);
         same(hold.getInt("totalSeconds"),105);same(hold.getInt("sets"),3);
         assert_(!hold.has("reps")&&!hold.has("totalReps")&&!hold.has("weight"));
         JSONObject cardio=item("cardio_fixture","exercise",NEWER).put("title","No cardio")
