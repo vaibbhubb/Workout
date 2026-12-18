@@ -80,3 +80,5 @@ The integration test creates four exercises with two different sets each in the 
 GitHub Actions runs the same command on pushes and pull requests. It has read-only repository permissions and no deployment or signing step.
 
 </details>
+
+Anatomy illustrations: see [artwork credits](android/app/assets/muscle-anatomy/NOTICE.txt). Exercise start and finish photos are credited separately to Free Exercise DB.

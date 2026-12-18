@@ -6,7 +6,7 @@ main=(folder/'MainActivity.java').read_text()
 code='\n'.join(p.read_text() for p in folder.glob('*.java'))
 assert code.count('CloudSync.run(')==1
 assert code.count('syncNow')==2
-assert 'button("Sync now",false,this::syncNow)' in main
+assert 'button("Sync now",true,()->{' in main and 'else syncNow();' in main
 assert 'CloudSync.run(' in main.split('private void syncNow(){')[1].split('private void estimatorSettings')[0]
 assert 'syncQueued' not in code
 assert code.count('EstimateClient.request(')==1

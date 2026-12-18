@@ -115,9 +115,12 @@ export function validateRecord(record, now=Date.now()) {
         cardioMinutes:asNumber(d.cardioMinutes,0,600,true), intensity:d.intensity};
     } else {
       if(d.activityType !== undefined && d.activityType !== 'strength') throw problem(400,'Invalid workout type.');
+      const aggregated=Object.hasOwn(d,'totalReps');
+      if(aggregated && Object.hasOwn(d,'reps')) throw problem(400,'Enter total reps or reps per set, not both.');
       clean.data={
-        ...shared, name:asText(d.name,160,true), sets:asNumber(d.sets,1,100,true),
-        reps:asNumber(d.reps,1,1000,true), weightKg:asNumber(d.weightKg,0,1500,false,true),
+        ...shared, name:asText(d.name,160,true), sets:asNumber(d.sets,1,aggregated?4:100,true),
+        ...(aggregated?{totalReps:asNumber(d.totalReps,1,4000,true)}:{reps:asNumber(d.reps,1,1000,true)}),
+        weightKg:asNumber(d.weightKg,0,aggregated?1000:1500,false,true),
         ...(d.activityType === 'strength' ? {activityType:'strength'} : {}),
       };
     }
@@ -176,7 +179,13 @@ export async function handle(request, env) {
       const records=input.records.map(r=>validateRecord(r));
       if(records.length) await env.DB.batch(records.map(r=>env.DB.prepare(UPSERT).bind(r.id,r.kind,r.updatedAt,r.deleted?1:0,JSON.stringify(r.data))));
     }
-    return json(await getLogs(env.DB));
+    const result=await getLogs(env.DB);
+    // Older Android decoders require reps per set and would reject an entire
+    // response containing aggregate rows. Keep those devices working without
+    // inventing values: the records remain visible on web and updated clients.
+    const wantsAggregates=!auth || request.headers.get('X-Workout-Record-Format')==='aggregate-v1';
+    if(!wantsAggregates) result.records=result.records.filter(r=>!Object.hasOwn(r.data,'totalReps'));
+    return json(result);
   } catch(e) {
     return json({error:e.status ? e.message : 'Cloud logging is temporarily unavailable. Keep your local copy and try again.'},e.status||503);
   }

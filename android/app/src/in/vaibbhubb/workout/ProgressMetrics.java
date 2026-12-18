@@ -27,10 +27,13 @@ final class ProgressMetrics {
         if(protein!=null){this.protein+=protein;proteinDays.add(date);}
     }
     void workout(LocalDate date,String title,int n,int reps,Double kg){
+        workoutTotal(date,title,n,n*reps,kg);
+    }
+    void workoutTotal(LocalDate date,String title,int n,int totalReps,Double kg){
         if(!includes(date))return;
         trainingDays.add(date);sets+=n;
         if(kg!=null&&kg>0){
-            weightVolume+=kg*n*reps;
+            weightVolume+=kg*totalReps;
             bestWeight.put(title,Math.max(bestWeight.getOrDefault(title,0.0),kg));
         }
     }

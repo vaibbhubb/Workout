@@ -138,3 +138,22 @@ if(process.env.WORKOUT_TEST_CLASSES){
     execFileSync('java',[...java,'verify'],{input:JSON.stringify({before,after,changed:row.id})});
   });
 }
+
+test('aggregate workout sync does not invent per-set reps or break older clients', async()=>{
+  const {raw,send,get}=open();
+  const aggregate={...lift,id:'aggregate_fixture',data:{...lift.data,sets:3,totalReps:37}};
+  delete aggregate.data.reps;
+  const h={Authorization:'Bearer '+secret,'X-Workout-Record-Format':'aggregate-v1'};
+  assert.equal((await send([lift])).status,200);
+  const result=await raw('/api/logs',{method:'POST',headers:h,payload:{records:[aggregate]}});
+  assert.equal(result.status,200);
+  const newer=(await result.json()).records.find(x=>x.id===aggregate.id);
+  assert.equal(newer.data.totalReps,37);
+  assert.equal(newer.data.reps,undefined);
+  assert.equal((await (await get()).json()).records.length,1);
+  const cookie=(await raw('/api/login',{method:'POST',headers:{Origin:base},payload:{token:secret}})).headers.get('Set-Cookie').split(';')[0];
+  const web=(await (await raw('/api/logs',{headers:{Cookie:cookie}})).json()).records;
+  assert.equal(web.length,2);
+  assert.equal(web.find(x=>x.id===aggregate.id).data.totalReps,37);
+  assert.throws(()=>validateRecord({...aggregate,data:{...aggregate.data,reps:12}}),/not both/);
+});

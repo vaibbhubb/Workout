@@ -47,7 +47,8 @@ final class SyncRecords {
                             d.put("activityType","cardio").put("cardioMinutes",InputValues.whole(j.optString("cardioMinutes"),0,600))
                                 .put("intensity",intensity(j.optString("intensity")));
                         }else{
-                            d.put("sets",j.getInt("sets")).put("reps",j.getInt("reps"));
+                            d.put("sets",j.getInt("sets"));
+                            if(j.has("totalReps"))d.put("totalReps",j.getInt("totalReps"));else d.put("reps",j.getInt("reps"));
                             optional(d,"weightKg",j.optString("weight"),1000);
                         }
                         break;
@@ -85,9 +86,11 @@ final class SyncRecords {
                         j.put("activityType","cardio").put("cardioMinutes",InputValues.whole(d.optString("cardioMinutes"),0,600))
                             .put("intensity",intensity(d.optString("intensity")));
                     }else{
-                        j.put("sets",InputValues.whole(d.optString("sets"),1,100))
-                         .put("reps",InputValues.whole(d.optString("reps"),1,1000))
+                        boolean aggregated=d.has("totalReps");
+                        j.put("sets",InputValues.whole(d.optString("sets"),1,aggregated?4:100))
                          .put("weight",remoteNumber(d,"weightKg",1000,false));
+                        if(aggregated)j.put("totalReps",InputValues.whole(d.optString("totalReps"),1,4000));
+                        else j.put("reps",InputValues.whole(d.optString("reps"),1,1000));
                     }
                     break;
                 case "sleep":

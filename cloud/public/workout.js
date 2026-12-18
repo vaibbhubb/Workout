@@ -56,9 +56,15 @@ function renderFields(data={}) {
   const reps=entry.elements.reps.closest('label'),kg=entry.elements.weightKg.closest('label');
   reps.firstChild.textContent='Reps';kg.firstChild.textContent='Kg (optional)';
   entry.elements.weightKg.max=1000;
-  const tag=document.createElement('strong');tag.textContent=data.sets>1?data.sets+' sets':'Set 1';
+  const aggregate=flt(data.totalReps);
+  const tag=document.createElement('strong');tag.textContent=aggregate?'All sets':data.sets>1?data.sets+' sets':'Set 1';
   line.append(tag,reps,kg);group.append(line);
   fields.append(group);
+  if(aggregate){
+    count.hidden=false;sets.max=4;
+    reps.firstChild.textContent='Total reps across all sets';
+    entry.elements.reps.max=4000;entry.elements.reps.value=data.totalReps;return;
+  }
   if(data.sets>1){
     count.hidden=false;reps.firstChild.textContent='Reps each';return;
   }
@@ -124,7 +130,7 @@ function render() {
   const sleep=recent.filter(r=>r.kind==='sleep');
   const withCalories=food.filter(r=>flt(r.data.calories_kcal));
   const withWeight=training.filter(r=>r.data.activityType!=='cardio' && flt(r.data.weightKg));
-  const totalVolume=withWeight.reduce((n,r)=>n+r.data.weightKg*r.data.sets*r.data.reps,0);
+  const totalVolume=withWeight.reduce((n,r)=>n+r.data.weightKg*(r.data.totalReps??r.data.sets*r.data.reps),0);
   const sleepDays=[...new Map(sleep.map(r=>[r.data.date,r.data.hours])).values()];
   const avgSleep=sleepDays.length?sleepDays.reduce((n,h)=>n+h,0)/sleepDays.length:null;
   $('progress').replaceChildren(
@@ -147,7 +153,7 @@ function row(record) {
   const pieces=[d.date];
   if(record.kind==='food') pieces.push(d.portion,flt(d.calories_kcal)?format.format(d.calories_kcal)+' kcal':'',flt(d.protein_g)?format.format(d.protein_g)+' g protein':'');
   if(record.kind==='workout'&&d.activityType==='cardio')pieces.push(format.format(d.cardioMinutes)+' min',d.intensity);
-  else if(record.kind==='workout') pieces.push(d.sets+(d.sets===1?' set × ':' sets × ')+d.reps+' reps',flt(d.weightKg)?format.format(d.weightKg)+' kg':'');
+  else if(record.kind==='workout') pieces.push(flt(d.totalReps)?d.sets+(d.sets===1?' set · ':' sets · ')+d.totalReps+' total reps':d.sets+(d.sets===1?' set × ':' sets × ')+d.reps+' reps',flt(d.weightKg)?format.format(d.weightKg)+' kg':'');
   if(record.kind==='sleep') pieces.push(format.format(d.hours)+' h');
   p.textContent=pieces.filter(Boolean).join(' · ');
   card.append(h,p);
@@ -199,6 +205,7 @@ entry.addEventListener('submit',async e=>{
     const sleepId=kind==='sleep'?'sleep_'+data.date:null;
     const sameDaySleep=sleepId&&!editing?records.findLast(r=>r.id===sleepId||(!r.deleted&&r.kind==='sleep'&&r.data.date===data.date)):null;
     const prior=editing||sameDaySleep;
+    if(kind==='workout' && data.activityType!=='cardio' && flt(editing?.data.totalReps)){data.totalReps=data.reps;delete data.reps;}
     const first={id:prior?.id||sleepId||crypto.randomUUID(),kind,data,updatedAt:freshStamp(prior?.updatedAt)};
     const lines=[...entry.querySelectorAll('.lift')];
     if(lines.length>1){
