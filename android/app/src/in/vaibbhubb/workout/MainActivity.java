@@ -29,21 +29,27 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 public class MainActivity extends Activity {
-    private static final int BG=0xff090b0a, PANEL=0xff131713, LINE=0xff303b30, WHITE=0xfff5f8f4,
-        MUTED=0xffb2bdb4, ACID=0xffcbf77b, DARK=0xff172011;
-    private static final int NAV=0xff101410, TINT=0xff222f1d;
+    private static final int BG=0xff000000, PANEL=0xff101010, LINE=0xff323232, WHITE=0xfff8f8f8,
+        MUTED=0xffbababa, ACID=0xffffdb36, DARK=0xff1a170d;
+    private static final int NAV=0xff000000, TINT=0xff292308;
     private int lastRenderedTab=-1;
+    private int settingsFrom=0;
+    private JSONObject trainingDrafts=new JSONObject();
+    private TrainingCards training;
+    private TrainingCards.Catalog trainingCatalog;
+    private TextView trainingSummary;
+    private ProgressBar trainingBar;
     private LocalDate sessionDate=LocalDate.now();
     private boolean showingSession=false;
     private JSONObject sessionDrafts=new JSONObject();
     private SessionPlan currentSession;
     private TextView sessionCount,sessionPraise,sessionFinish;
     private ProgressBar sessionBar;
-    private static final int CAMERA=145, PHOTO=146;
+    private static final int CAMERA=145, PHOTO=146, BROWSE=147;
     private static final int MATCH=ViewGroup.LayoutParams.MATCH_PARENT, WRAP=ViewGroup.LayoutParams.WRAP_CONTENT;
     private static final String[] DAYS={"monday","tuesday","wednesday","thursday","friday","saturday","sunday"};
     private static final String[] SHORT_DAYS={"Mon","Tue","Wed","Thu","Fri","Sat","Sun"};
-    private static final String[] TABS={"Workout","Food","History"};
+    private static final String[] TABS={"Workout","Food","History","Browse by muscles"};
     private static final DateTimeFormatter DISPLAY=DateTimeFormatter.ofPattern("EEE, d MMM yyyy");
     private SharedPreferences prefs;
     private LinearLayout content, root;
@@ -70,6 +76,11 @@ public class MainActivity extends Activity {
         try{sessionDrafts=new JSONObject(prefs.getString("session_plans","{}"));}catch(Exception ignored){}
         try(InputStream in=getAssets().open("routine.json")){routine=new JSONObject(new String(readBounded(in,65536),StandardCharsets.UTF_8));}
         catch(Exception ignored){}
+        try{trainingDrafts=new JSONObject(prefs.getString("training_cards_v1","{}"));}catch(Exception ignored){}
+        try(InputStream in=getAssets().open("muscle_catalog.json")){
+            JSONObject library=new JSONObject(new String(readBounded(in,65536),StandardCharsets.UTF_8));
+            trainingCatalog=new TrainingCards.Catalog(routine,library);
+        }catch(Exception ignored){}
         try(InputStream in=getAssets().open("videos.json")){
             tutorialLinks=new JSONObject(new String(readBounded(in,16000),StandardCharsets.UTF_8));
         }catch(Exception ignored){}
@@ -126,7 +137,7 @@ public class MainActivity extends Activity {
         TextView privacy=label(prefs.getString("sync_site","").isEmpty()?"PERSONAL LOG":"MANUAL SYNC",10,ACID,true);
         privacy.setLetterSpacing(.12f);identity.addView(privacy);
         header.addView(identity,new LinearLayout.LayoutParams(0,WRAP,1));
-        header.addView(button("Settings",false,this::settings),new LinearLayout.LayoutParams(WRAP,dp(48)));
+        header.addView(button(tab==4?"Done":"Settings",false,tab==4?()->{tab=settingsFrom;show();}:this::settings),new LinearLayout.LayoutParams(WRAP,dp(48)));
         root.addView(header);
         ScrollView sc=new ScrollView(this);pageScroll=sc;sc.setFillViewport(true);sc.setVerticalScrollBarEnabled(false);
         content=column();content.setPadding(dp(20),dp(8),dp(20),dp(23));content.setFocusableInTouchMode(true);
@@ -134,13 +145,17 @@ public class MainActivity extends Activity {
         root.addView(sc,new LinearLayout.LayoutParams(MATCH,0,1));
         if(tab==0){if(showingSession)sessionPlanner();else workout();}
         else if(tab==1)food();
+        else if(tab==4)settingsPage();
         else history();
         View border=new View(this);border.setBackgroundColor(LINE);root.addView(border,new LinearLayout.LayoutParams(MATCH,dp(1)));
         LinearLayout nav=row();nav.setBackgroundColor(NAV);nav.setPadding(dp(9),dp(6),dp(9),dp(7));
-        for(int i=0;i<TABS.length;i++){
-            final int ix=i;
-            TextView t=navButton(i,tab==i,()->{if(tab!=ix){pullMeal();tab=ix;show();}});
-            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,WRAP,1);p.setMargins(dp(4),0,dp(4),0);nav.addView(t,p);
+        for(int ix:new int[]{1,0,3}){
+            TextView t=navButton(ix,tab==ix,()->{
+                pullMeal();
+                if(ix==3){startActivityForResult(new Intent(this,MuscleBrowserActivity.class),BROWSE);return;}
+                if(tab!=ix||showingSession){tab=ix;showingSession=false;show();}
+            });
+            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,WRAP,1);p.setMargins(dp(3),0,dp(3),0);nav.addView(t,p);
         }
         root.addView(nav);
         boolean animate=lastRenderedTab>=0&&lastRenderedTab!=tab&&android.animation.ValueAnimator.areAnimatorsEnabled();
@@ -193,68 +208,200 @@ public class MainActivity extends Activity {
         @Override public int getOpacity(){return android.graphics.PixelFormat.TRANSLUCENT;}
     }
     private void workout(){
-        heading("01  /  TRAIN","Training plan","Six training days, form guides and a place to log your sets.");
-        LinearLayout trainingActions=row();
-        equal(trainingActions,button("Plan gym session",true,()->{showingSession=true;show();}));
-        equal(trainingActions,button("＋ Log cardio",false,()->cardioDialog(LocalDate.now(),null)));
-        add(content,trainingActions,12);
-        add(content,button("Browse by muscles",false,
-            ()->startActivity(new Intent(this,MuscleBrowserActivity.class))),8);
-        HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
+        HorizontalScrollView weeks=new HorizontalScrollView(this);weeks.setHorizontalScrollBarEnabled(false);
         LinearLayout chips=row();
         for(int i=0;i<SHORT_DAYS.length;i++){
             final int d=i;
-            TextView chip=button(SHORT_DAYS[i],d==day,()->{sessionDate=DailyExerciseChoices.dateInSameWeek(sessionDate,d);day=d;show();});
-            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(61),dp(46));lp.setMargins(0,0,dp(7),0);
-            chips.addView(chip,lp);
+            TextView chip=button(SHORT_DAYS[d],d==day,()->{sessionDate=DailyExerciseChoices.dateInSameWeek(sessionDate,d);day=d;show();});
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(50),dp(48));lp.rightMargin=dp(5);chips.addView(chip,lp);
         }
-        hs.addView(chips);add(content,hs,15);
-        JSONObject d=routine.optJSONObject(DAYS[day]);
-        if(d==null){
-            LinearLayout box=card(content);
-            add(box,label(day==6?"Sunday — rest":"Routine unavailable",20,WHITE,true),5);
-            add(box,label(day==6?"Rest, recover, or take an easy walk.":"The bundled workout could not be loaded.",15,MUTED,false),0);
-            return;
+        weeks.addView(chips);add(content,weeks,4);
+        JSONObject cardioDay=routine.optJSONObject(DAYS[day]);
+        JSONObject routineDay=routine.optJSONObject(DAYS[day==0?1:day==1?0:day]);
+        LinearLayout top=row();
+        TextView dayTitle=label(TrainingCards.heading(day,routineDay),28,WHITE,true);
+        dayTitle.setAccessibilityHeading(true);
+        top.addView(dayTitle,new LinearLayout.LayoutParams(0,WRAP,1));
+        TextView date=button(sessionDate.format(DateTimeFormatter.ofPattern("EEE, d MMM"))+"  ▾",false,
+            ()->pickDate(sessionDate,d->{sessionDate=d;day=DailyExerciseChoices.weekday(d);show();}));
+        date.setContentDescription(sessionDate.format(DISPLAY)+". Choose workout date.");
+        top.addView(date,new LinearLayout.LayoutParams(WRAP,dp(48)));
+        add(content,top,4);
+        if(routineDay!=null&&trainingCatalog!=null&&trainingCatalog.days.get(day).size()==TrainingCards.COUNT){
+            training=new TrainingCards(sessionDate,trainingCatalog.days.get(day),trainingDrafts.optJSONObject(sessionDate.toString()),trainingCatalog);
+            String focus=TrainingCards.focus(day,routineDay);
+            if(!focus.isEmpty())add(content,label(focus,13,MUTED,false),5);
+            add(content,label("Swipe photos to swap one exercise",12,MUTED,false),4);
+            for(int i=0;i<training.cards.size();i++){
+                LinearLayout host=column();add(content,host,0);renderTrainingCard(host,i);
+            }
+            LinearLayout footer=card(content);
+            trainingSummary=label("",15,WHITE,true);add(footer,trainingSummary,8);
+            trainingBar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
+            trainingBar.setMax(TrainingCards.COUNT);
+            trainingBar.setProgressTintList(android.content.res.ColorStateList.valueOf(ACID));
+            add(footer,trainingBar,10);
+            TextView save=button("Save workout",true,this::saveTraining);add(footer,save,0);
+            trainingProgress();
+        }else if(routineDay==null)add(content,label("Rest, recover, or take an easy walk.",14,MUTED,false),6);
+        renderDailyCardio(cardioDay);
+    }
+    private void renderTrainingCard(LinearLayout host,int index){
+        host.removeAllViews();
+        TrainingCards.Card draft=training.cards.get(index);
+        TrainingCards.Exercise ex=trainingCatalog.all.get(draft.name);
+        if(ex==null)return;
+        LinearLayout c=card(host);
+        add(c,kicker(String.format(Locale.ROOT,"%02d / %s",index+1,ex.group.toUpperCase(Locale.ROOT))),7);
+        TextView title=label(ex.name,22,WHITE,true);title.setAccessibilityHeading(true);add(c,title,9);
+        LinearLayout photos=row();
+        String[] paths={ex.first,ex.second};
+        for(int k=0;k<2;k++){
+            String stage=k==0?"Start":"Finish";LinearLayout panel=column();equal(photos,panel);
+            ImageView im=new ImageView(this);im.setScaleType(ImageView.ScaleType.FIT_CENTER);im.setBackground(background(0xffededed,10,0xffededed));im.setClipToOutline(true);
+            try(InputStream in=getAssets().open(paths[k])){im.setImageBitmap(BitmapFactory.decodeStream(in));}catch(Exception ignored){}
+            im.setContentDescription(ex.name+" "+stage+" form position");
+            panel.addView(im,new LinearLayout.LayoutParams(MATCH,dp(102)));
+            TextView caption=label(stage,12,MUTED,true);caption.setGravity(Gravity.CENTER);add(panel,caption,0);
         }
-        LinearLayout dayCard=card(content);
-        GradientDrawable hero=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff233322,0xff111a14});
-        hero.setCornerRadius(dp(19));hero.setStroke(dp(1),0xff41523d);dayCard.setBackground(hero);
-        add(dayCard,kicker(String.format(Locale.ROOT,"DAY %02d  /  SESSION",day+1)),7);
-        add(dayCard,label(d.optString("dayTitle"),23,WHITE,true),5);
-        add(dayCard,label(d.optString("focus"),15,MUTED,false),4);
-        JSONObject tl=d.optJSONObject("timeline");
-        if(tl!=null){
-            add(dayCard,label(tl.optString("warmup")+"  ·  "+tl.optString("lifting")+"  ·  "+tl.optString("finisher"),13,ACID,false),0);
+        photos.setOnTouchListener(new View.OnTouchListener(){
+            float x,y;boolean vertical;
+            @Override public boolean onTouch(View v,android.view.MotionEvent e){
+                switch(e.getActionMasked()){
+                    case android.view.MotionEvent.ACTION_DOWN:x=e.getX();y=e.getY();vertical=false;return true;
+                    case android.view.MotionEvent.ACTION_MOVE:
+                        float mx=e.getX()-x,my=e.getY()-y;
+                        if(Math.abs(my)>dp(13)&&Math.abs(my)>Math.abs(mx)){vertical=true;return true;}
+                        if(!vertical&&Math.abs(mx)>dp(13)&&Math.abs(mx)>Math.abs(my)*1.3f)v.getParent().requestDisallowInterceptTouchEvent(true);
+                        return true;
+                    case android.view.MotionEvent.ACTION_UP:
+                        v.getParent().requestDisallowInterceptTouchEvent(false);
+                        if(!vertical&&Math.abs(e.getX()-x)>dp(34)&&Math.abs(e.getX()-x)>Math.abs(e.getY()-y)*1.35f)
+                            swapTraining(host,index,e.getX()<x);
+                        return true;
+                    case android.view.MotionEvent.ACTION_CANCEL:v.getParent().requestDisallowInterceptTouchEvent(false);return true;
+                }
+                return true;
+            }
+        });
+        LinearLayout arrows=row();
+        TextView prev=button("‹",false,()->swapTraining(host,index,false));prev.setContentDescription("Previous alternative for "+ex.name);
+        TextView next=button("›",false,()->swapTraining(host,index,true));next.setContentDescription("Next alternative for "+ex.name);
+        arrows.addView(prev,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        LinearLayout.LayoutParams imageArea=new LinearLayout.LayoutParams(0,WRAP,1);imageArea.setMargins(dp(5),0,dp(5),0);
+        arrows.addView(photos,imageArea);
+        arrows.addView(next,new LinearLayout.LayoutParams(dp(48),dp(48)));add(c,arrows,8);
+        TextView setLabel=label("",13,MUTED,true);add(c,setLabel,4);
+        LinearLayout marks=row();TextView[] stars=new TextView[4];
+        Runnable update=()->{setLabel.setText(draft.sets+" of 4 sets");for(int k=0;k<4;k++){
+            stars[k].setText(k<draft.sets?"★":"☆");stars[k].setTextColor(k<draft.sets?ACID:MUTED);stars[k].setSelected(k<draft.sets);
+            stars[k].setContentDescription("Set "+(k+1)+" of 4 for "+ex.name+(k<draft.sets?", filled":", empty"));
+        }};
+        for(int n=0;n<4;n++){
+            final int count=n+1;TextView star=button("☆",false,()->{draft.sets=draft.sets==count?0:count;update.run();storeTraining();trainingProgress();});
+            star.setTextSize(28);stars[n]=star;equal(marks,star);
         }
-        currentSession=loadSession(sessionDate);
-        showExerciseChoices();
-        add(content,kicker("SUGGESTED ROUTINE"),6);
-        JSONArray es=d.optJSONArray("exercises");
-        if(es!=null)for(int i=0;i<es.length();i++){
-            JSONObject ex=es.optJSONObject(i);if(ex==null)continue;
-            LinearLayout c=card(content);
-            add(c,kicker(String.format(Locale.ROOT,"EXERCISE  %02d",i+1)),6);
-            add(c,label(ex.optString("name"),20,WHITE,true),6);
-            add(c,label(ex.optString("setsReps")+"  ·  Starting guide: "+ex.optString("startWeight"),14,ACID,false),3);
-            add(c,label(ex.optString("cue"),14,MUTED,false),8);
-            LinearLayout actions=row();
-            equal(actions,button("Form guide",false,()->guide(ex)));
-            equal(actions,button("Log exercise",true,()->exerciseDialog(ex,null)));
-            add(c,actions,6);
-            String tutorial=tutorialLinks.optString(ex.optString("name"));
-            String videoLabel=tutorial.matches("[A-Za-z0-9_-]{11}")?"Watch form tutorial":"Search YouTube for form";
-            add(c,button(videoLabel,false,()->openVideo(ex.optString("name"),tutorial)),0);
+        add(c,marks,8);update.run();
+        LinearLayout inputs=row(),l=column(),r=column();equal(inputs,l);equal(inputs,r);
+        EditText reps=field(l,"Total reps",draft.reps,true,false),kg=field(r,"Kg (optional)",draft.kg,true,true);
+        reps.setHint("e.g. 37");kg.setHint("e.g. 12.5");
+        reps.setContentDescription(ex.name+" total reps across all sets");kg.setContentDescription(ex.name+" weight in kilograms, optional");
+        watchDraft(reps,()->{draft.reps=value(reps);storeTraining();trainingProgress();});
+        watchDraft(kg,()->{draft.kg=value(kg);storeTraining();trainingProgress();});
+        add(c,inputs,6);
+        add(c,button("Form tips & video",false,()->trainingFormDetails(ex)),0);
+    }
+    private void trainingFormDetails(TrainingCards.Exercise ex){
+        LinearLayout pane=column();pane.setPadding(dp(19),dp(8),dp(19),dp(12));
+        if(!ex.cue.isEmpty())add(pane,label(ex.cue,15,WHITE,false),10);
+        String tutorial=tutorialLinks.optString(ex.name);
+        add(pane,button(tutorial.matches("[A-Za-z0-9_-]{11}")?"Watch form tutorial":"Search YouTube for form",false,()->openVideo(ex.name,tutorial)),8);
+        String[] paths={ex.first,ex.second};
+        for(int k=0;k<paths.length;k++){
+            String stage=k==0?"Start":"Finish";
+            add(pane,label(stage,13,ACID,true),5);
+            try(InputStream in=getAssets().open(paths[k])){
+                ImageView pose=new ImageView(this);pose.setImageBitmap(BitmapFactory.decodeStream(in));
+                pose.setAdjustViewBounds(true);pose.setMaxHeight(dp(235));pose.setBackground(background(0xffededed,10,0xffededed));
+                pose.setScaleType(ImageView.ScaleType.FIT_CENTER);pose.setContentDescription(ex.name+" "+stage+" form position");add(pane,pose,8);
+            }catch(Exception ignored){}
         }
-        JSONObject f=d.optJSONObject("finisher");
+        ScrollView details=new ScrollView(this);details.addView(pane);
+        new AlertDialog.Builder(this).setTitle(ex.name).setView(details).setPositiveButton("Done",null).show();
+    }
+    private void swapTraining(LinearLayout host,int index,boolean forward){
+        TrainingCards.Card old=training.cards.get(index);
+        java.util.List<TrainingCards.Exercise> options=trainingCatalog.choices(training.origins.get(index));
+        TrainingCards.Exercise chosen=null;
+        Set<String> occupied=new HashSet<>();
+        for(int n=0;n<training.cards.size();n++)if(n!=index){
+            TrainingCards.Exercise ex=trainingCatalog.all.get(training.cards.get(n).name);
+            if(ex!=null)occupied.add(ex.assetKey());
+        }
+        TrainingCards.Exercise current=trainingCatalog.all.get(old.name);
+        int at=0;
+        for(int n=0;n<options.size();n++)if(options.get(n).assetKey().equals(current.assetKey())){at=n;break;}
+        for(int turn=1;turn<options.size();turn++){
+            TrainingCards.Exercise opt=options.get(Math.floorMod(at+(forward?turn:-turn),options.size()));
+            if(!occupied.contains(opt.assetKey())){chosen=opt;break;}
+        }
+        if(chosen==null){notice("No more matching alternatives available.");return;}
+        TrainingCards.Exercise replacement=chosen;
+        Runnable apply=()->{
+            if(training.replace(index,replacement,trainingCatalog)){
+                storeTraining();renderTrainingCard(host,index);trainingProgress();
+                host.announceForAccessibility("Exercise "+(index+1)+" changed to "+replacement.name);
+            }
+        };
+        if(old.touched())new AlertDialog.Builder(this).setTitle("Replace this exercise?")
+            .setMessage("The unsaved sets, reps and weight for "+old.name+" will be cleared. Other exercises stay unchanged.")
+            .setNegativeButton("Keep exercise",null).setPositiveButton("Replace",(d,w)->apply.run()).show();
+        else apply.run();
+    }
+    private void storeTraining(){
+        try{trainingDrafts.put(training.date.toString(),training.encode());prefs.edit().putString("training_cards_v1",trainingDrafts.toString()).apply();}
+        catch(Exception ignored){}
+    }
+    private void trainingProgress(){
+        if(trainingBar==null||training==null)return;
+        int count=training.completed();
+        trainingBar.setProgress(count);
+        trainingSummary.setText(count+" of "+TrainingCards.COUNT+" exercises ready"+(count==TrainingCards.COUNT?" • Yayy, proud of you Vaibhav!":""));
+        trainingBar.setContentDescription(count+" of "+TrainingCards.COUNT+" exercise cards ready to save");
+    }
+    private void saveTraining(){
+        try{
+            JSONArray batch=training.records();
+            if(batch.length()==0){notice("Enter sets and total reps for at least one exercise.");return;}
+            final LocalDate date=training.date;
+            Runnable save=()->{
+                try{
+                    JSONArray next=SessionPlan.appendOnce(entries,batch);
+                    JSONObject drafts=new JSONObject(trainingDrafts.toString());drafts.remove(date.toString());
+                    if(!prefs.edit().putString("entries",next.toString()).putString("training_cards_v1",drafts.toString()).commit())
+                        throw new IOException("Local workout save failed");
+                    trainingDrafts=drafts;entries=next;localChange();show();notice("Workout saved on phone");
+                }catch(Exception e){notice("Could not save. Your exercise draft is still here.");}
+            };
+            if(batch.length()<TrainingCards.COUNT)new AlertDialog.Builder(this).setTitle("Save this partial workout?")
+                .setMessage("Only the "+batch.length()+" completed exercise card"+(batch.length()==1?"":"s")+" will be logged.")
+                .setNegativeButton("Keep editing",null).setPositiveButton("Save workout",(d,w)->save.run()).show();
+            else save.run();
+        }catch(Exception e){notice(e instanceof IllegalArgumentException?e.getMessage():"Could not prepare this workout.");}
+    }
+    private void renderDailyCardio(JSONObject routineDay){
+        LinearLayout c=card(content);add(c,kicker("DAILY CARDIO"),5);
+        JSONObject f=routineDay==null?null:routineDay.optJSONObject("finisher");
         if(f!=null){
-            LinearLayout c=card(content);add(c,label(f.optString("title"),17,WHITE,true),8);
+            add(c,label(f.optString("title"),17,WHITE,true),8);
             JSONArray items=f.optJSONArray("items");
             if(items!=null)for(int i=0;i<items.length();i++){
                 JSONObject fin=items.optJSONObject(i);if(fin==null)continue;
                 add(c,label(fin.optString("name"),15,ACID,true),2);
-                add(c,label(fin.optString("protocol"),14,MUTED,false),10);
+                add(c,label(fin.optString("protocol"),14,MUTED,false),9);
             }
         }
+        add(c,button("＋ Log cardio",false,()->cardioDialog(sessionDate,null)),0);
     }
     private SessionPlan loadSession(LocalDate date){
         try{return SessionPlan.restore(sessionDrafts.optJSONObject(date.toString()),date);}
@@ -518,6 +665,23 @@ public class MainActivity extends Activity {
         ScrollView sc=new ScrollView(this);sc.addView(pane);
         new AlertDialog.Builder(this).setTitle(ex.optString("name")).setView(sc).setPositiveButton("Done",null).show();
     }
+    private void editAggregate(JSONObject existing){
+        LinearLayout pane=column();pane.setPadding(dp(20),dp(9),dp(20),dp(12));
+        EditText sets=field(pane,"Sets (1–4)",existing.optString("sets"),true,false);
+        EditText reps=field(pane,"Total reps across sets",existing.optString("totalReps"),true,false);
+        EditText kg=field(pane,"Kg (optional)",existing.optString("weight"),true,true);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(existing.optString("title")).setView(pane)
+            .setNegativeButton("Cancel",null).setPositiveButton("Save",null).create();
+        dialog.setOnShowListener(v->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(w->{
+            try{
+                JSONObject copy=new JSONObject(existing.toString()).put("sets",whole(value(sets),1,4))
+                    .put("totalReps",whole(value(reps),1,4000)).put("weight",value(kg).isEmpty()?"":number(value(kg),0,1000))
+                    .put("updatedAt",SyncRecords.nowAfter(SyncRecords.version(existing)));
+                write(SyncRecords.merge(entries,new JSONArray().put(copy)));localChange();dialog.dismiss();show();
+            }catch(Exception e){notice(e instanceof IllegalArgumentException?e.getMessage():"Could not save this edit.");}
+        }));
+        dialog.show();
+    }
     private void exerciseDialog(JSONObject ex,JSONObject existing){
         String name=existing!=null?existing.optString("title"):ex.optString("name");
         LinearLayout pane=column();pane.setPadding(dp(20),dp(8),dp(20),0);
@@ -683,15 +847,6 @@ public class MainActivity extends Activity {
     }
     private void history(){
         heading("03  /  REVIEW","Your history","See daily entries or check how your habits change over time.");
-        if(!prefs.getString("sync_site","").isEmpty()){
-            LinearLayout syncRow=row();
-            add(content,syncRow,8);
-            TextView status=label(syncing?"Syncing…":syncStatus.isEmpty()?"Manual sync • Tap to exchange logs":syncStatus,13,MUTED,false);
-            syncRow.addView(status,new LinearLayout.LayoutParams(0,WRAP,1));
-            TextView action=button("Sync now",false,this::syncNow);action.setEnabled(!syncing);
-            syncRow.addView(action,new LinearLayout.LayoutParams(WRAP,WRAP));
-        }
-        else add(content,button("Phone only • Set up cloud sync",false,this::cloudSettings),8);
         LinearLayout views=row();
         equal(views,button("Daily log",!showProgress,()->{showProgress=false;show();}));
         equal(views,button("Progress",showProgress,()->{showProgress=true;show();}));
@@ -754,13 +909,13 @@ public class MainActivity extends Activity {
                 extra=j.optInt("cardioMinutes")+" min  ·  "+j.optString("intensity","moderate");
             }else{
                 String w=j.optString("weight");
-                extra=j.optInt("sets")+(j.optInt("sets")==1?" set × ":" sets × ")+j.optInt("reps")+" reps"+(w.isEmpty()?"":"  ·  "+w+" kg");
+                extra=j.has("totalReps")?j.optInt("sets")+" sets · "+j.optInt("totalReps")+" total reps"+(w.isEmpty()?"":" · "+w+" kg"):j.optInt("sets")+(j.optInt("sets")==1?" set × ":" sets × ")+j.optInt("reps")+" reps"+(w.isEmpty()?"":" · "+w+" kg");
             }
             if(!extra.isEmpty())add(c,label(extra,14,MUTED,false),7);
             String note=j.optString("note");
             if(!note.isEmpty())add(c,label(note,13,MUTED,false),8);
             LinearLayout row=row();
-            equal(row,button("Edit",false,()->{if(isMeal)editMeal(j);else if(isSleep)sleepDialog(historyDate,j);else if(isCardio)cardioDialog(historyDate,j);else exerciseDialog(null,j);}));
+            equal(row,button("Edit",false,()->{if(isMeal)editMeal(j);else if(isSleep)sleepDialog(historyDate,j);else if(isCardio)cardioDialog(historyDate,j);else if(j.has("totalReps"))editAggregate(j);else exerciseDialog(null,j);}));
             equal(row,button("Delete",false,()->confirmDelete(j)));
             add(c,row,0);
         }
@@ -872,7 +1027,7 @@ public class MainActivity extends Activity {
                     }else{
                         m.sum(DailyTrends.Metric.SETS,date,j.optInt("sets"));
                         Double weight=metric(j.optString("weight"));
-                        if(weight!=null)m.sum(DailyTrends.Metric.VOLUME,date,weight*j.optInt("sets")*j.optInt("reps"));
+                        if(weight!=null)m.sum(DailyTrends.Metric.VOLUME,date,weight*TrainingCards.totalReps(j));
                     }break;
                 case "sleep":{
                     Double h=metric(j.optString("hours"));if(h!=null)m.put(DailyTrends.Metric.SLEEP,date,h);break;
@@ -950,7 +1105,7 @@ public class MainActivity extends Activity {
             String type=j.optString("type");
             if("meal".equals(type))summary.meal(d,metric(j.optString("calories")),metric(j.optString("protein")));
             if("exercise".equals(type)&&!"cardio".equals(j.optString("activityType")))
-                summary.workout(d,j.optString("title"),j.optInt("sets"),j.optInt("reps"),metric(j.optString("weight")));
+                summary.workoutTotal(d,j.optString("title"),j.optInt("sets"),TrainingCards.totalReps(j),metric(j.optString("weight")));
             if("sleep".equals(type)){Double h=metric(j.optString("hours"));if(h!=null)nights.put(d,h);}
         }
         for(Map.Entry<LocalDate,Double> n:nights.entrySet())summary.sleep(n.getKey(),n.getValue());
@@ -1009,10 +1164,29 @@ public class MainActivity extends Activity {
             }).show();
     }
     private void settings(){
-        pullMeal();
-        new AlertDialog.Builder(this).setTitle("Workout settings")
-            .setItems(new String[]{"Optional photo AI","Private website & cloud sync","Personal targets"},(d,w)->{if(w==0)estimatorSettings();else if(w==1)cloudSettings();else editGoals();})
-            .setNegativeButton("Done",null).show();
+        pullMeal();settingsFrom=tab;tab=4;show();
+    }
+    private void settingsPage(){
+        heading("PREFERENCES","Settings","Your log is saved on this phone. Cloud sync only runs when you tap Sync now.");
+        LinearLayout sync=card(content);
+        add(sync,label(syncing?"Syncing…":prefs.getString("sync_site","").isEmpty()?"Phone only":syncStatus.isEmpty()?"Ready • Manual sync":syncStatus,14,MUTED,false),7);
+        TextView start=button("Sync now",true,()->{
+            if(prefs.getString("sync_site","").isEmpty())cloudSettings();else syncNow();
+        });
+        start.setEnabled(!syncing);add(sync,start,0);
+        add(content,button("History & Progress",false,()->{tab=2;showProgress=false;show();}),8);
+        add(content,button("Private website & cloud sync",false,this::cloudSettings),8);
+        add(content,button("Optional photo AI",false,this::estimatorSettings),8);
+        add(content,button("Personal targets",false,this::editGoals),8);
+        if(sessionDrafts.length()>0)add(content,button("Open earlier per-set draft",false,()->{
+            if(!sessionDrafts.has(sessionDate.toString())){notice("Pick the training date with the earlier draft first.");return;}
+            tab=0;showingSession=true;show();
+        }),0);
+    }
+    @Override public void onBackPressed(){
+        if(tab==4){tab=settingsFrom;show();}
+        else if(tab!=0||showingSession){tab=0;showingSession=false;show();}
+        else super.onBackPressed();
     }
     private void cloudSettings(){
         pullMeal();
@@ -1035,7 +1209,7 @@ public class MainActivity extends Activity {
                 syncStatus="";show();notice("Cloud sync disabled. Your local entries are kept.");
             }).setPositiveButton("Save connection",null).create();
         dialog.setOnShowListener(w->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
-            try{CloudSync.configure(prefs,value(site),value(token));syncStatus="";dialog.dismiss();show();notice("Connection saved. Tap Sync now in History when ready.");}
+            try{CloudSync.configure(prefs,value(site),value(token));syncStatus="";dialog.dismiss();show();notice("Connection saved. Tap Sync now in Settings when ready.");}
             catch(Exception e){notice(e instanceof IllegalArgumentException?e.getMessage():"Couldn't encrypt or save the sync connection.");}
         }));
         dialog.show();
@@ -1054,7 +1228,7 @@ public class MainActivity extends Activity {
         if(syncing)return;
         final JSONArray before=entries;
         syncing=true;syncStatus="Sync pending";
-        if(tab==2){pullMeal();show();}
+        if(tab==4){pullMeal();show();}
         new Thread(()->{
             try{
                 final JSONArray snapshot=CloudSync.run(site,token,before);
@@ -1068,8 +1242,8 @@ public class MainActivity extends Activity {
                             write(SyncRecords.merge(entries,snapshot));
                             syncStatus=newerLocal?"New local changes • Tap Sync now again":"Last sync • "+java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))+" • "+activeCount(snapshot)+" cloud records";}
                         catch(Exception e){syncStatus="Could not save the cloud update. Local entries kept.";}
-                        if(tab==2){pullMeal();show();}
-                        if(tab==2)notice(syncStatus);
+                        if(tab==4){pullMeal();show();}
+                        if(tab==4)notice(syncStatus);
                     }
                 });
             }catch(Exception e){runOnUiThread(()->{
@@ -1078,8 +1252,8 @@ public class MainActivity extends Activity {
                 boolean stillConfigured=site.equals(prefs.getString("sync_site",""))&&token.equals(prefs.getString("sync_token",""));
                 if(stillConfigured){
                     syncStatus=e instanceof IllegalStateException?e.getMessage():"Sync failed • Check internet and website settings. Saved on phone.";
-                    if(tab==2){pullMeal();show();}
-                    if(tab==2)notice(syncStatus);
+                    if(tab==4){pullMeal();show();}
+                    if(tab==4)notice(syncStatus);
                 }
             });}
         },"workout-cloud-sync").start();
@@ -1149,6 +1323,7 @@ public class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int r,int c,Intent data){
         super.onActivityResult(r,c,data);
+        if(r==BROWSE){if(c==RESULT_OK&&data!=null){tab=data.getIntExtra("openTab",0);showingSession=false;show();}return;}
         if(r!=CAMERA&&r!=PHOTO)return;
         final String approved=photoConsent.finish(r==CAMERA,c==RESULT_OK);
         if(r==CAMERA)revokeUriPermission(CaptureProvider.CAPTURE_URI,Intent.FLAG_GRANT_WRITE_URI_PERMISSION|Intent.FLAG_GRANT_READ_URI_PERMISSION);

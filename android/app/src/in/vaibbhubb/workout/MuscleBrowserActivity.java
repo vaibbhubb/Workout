@@ -33,8 +33,8 @@ import java.nio.charset.StandardCharsets;
 
 /** Read-only reference. Never reads or writes the workout journal. */
 public final class MuscleBrowserActivity extends Activity {
-    private static final int BG=0xff090b0a, PANEL=0xff131713, LINE=0xff303b30,
-        INK=0xfff5f8f4, MUTED=0xffb2bdb4, ACCENT=0xffcbf77b, TINT=0xff222f1d;
+    private static final int BG=0xff000000, PANEL=0xff101010, LINE=0xff323232,
+        INK=0xfff5f8f4, MUTED=0xffb2bdb4, ACCENT=0xffffdb36, TINT=0xff191708;
     private static final int MATCH=ViewGroup.LayoutParams.MATCH_PARENT, WRAP=ViewGroup.LayoutParams.WRAP_CONTENT;
     private JSONArray groups=new JSONArray();
     private String selected="";
@@ -53,7 +53,7 @@ public final class MuscleBrowserActivity extends Activity {
             groups=new JSONObject(new String(data.toByteArray(),StandardCharsets.UTF_8)).getJSONArray("groups");
         }catch(Exception ignored){}
         if(state!=null){selected=state.getString("group","");catalogScroll=state.getInt("catalogScroll");}
-        if(findGroup(selected)==null)selected="";
+        if(!"cardio".equals(selected)&&findGroup(selected)==null)selected="";
         showScreen();
     }
     @Override protected void onSaveInstanceState(Bundle state){
@@ -79,7 +79,7 @@ public final class MuscleBrowserActivity extends Activity {
         LinearLayout toolbar=new LinearLayout(this);
         toolbar.setGravity(Gravity.CENTER_VERTICAL);
         toolbar.setPadding(dp(16),dp(7),dp(16),dp(7));
-        Button back=button(group==null?"Back to training":"All muscle groups");
+        Button back=button(selected.isEmpty()?"Back":"All muscle groups");
         back.setOnClickListener(v->onBackPressed());
         toolbar.addView(back,new LinearLayout.LayoutParams(WRAP,WRAP));
         append(root,toolbar,0);
@@ -87,12 +87,23 @@ public final class MuscleBrowserActivity extends Activity {
         body=stack();body.setPadding(dp(20),dp(10),dp(20),dp(30));
         scroll.addView(body,new ScrollView.LayoutParams(MATCH,WRAP));
         root.addView(scroll,new LinearLayout.LayoutParams(MATCH,0,1));
-        if(group==null)showCatalog();else showExercises(group);
+        if("cardio".equals(selected))showCardio();else if(group==null)showCatalog();else showExercises(group);
+        LinearLayout nav=new LinearLayout(this);nav.setPadding(dp(7),dp(4),dp(7),dp(7));
+        for(int i:new int[]{1,0,3}){
+            Button tab=button(i==1?"Food":i==0?"Workout":"Browse by muscles");
+            tab.setSelected(i==3);tab.setTextColor(i==3?ACCENT:MUTED);
+            if(i!=3)tab.setOnClickListener(v->{setResult(RESULT_OK,new android.content.Intent().putExtra("openTab",i));finish();});
+            else tab.setOnClickListener(v->{if(!selected.isEmpty())onBackPressed();});
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(60),1);lp.leftMargin=dp(3);lp.rightMargin=dp(3);nav.addView(tab,lp);
+        }
+        append(root,nav,0);
         setContentView(root);
-        if(group==null&&catalogScroll>0)scroll.post(()->scroll.scrollTo(0,catalogScroll));
+        if(selected.isEmpty()&&catalogScroll>0)scroll.post(()->scroll.scrollTo(0,catalogScroll));
     }
     private void showCatalog(){
         title("TRAINING REFERENCE","Browse by muscles","Choose a highlighted muscle group for exercises and offline form photos.");
+        LinearLayout centered=new LinearLayout(this);centered.setGravity(Gravity.CENTER);
+        centered.addView(tile("cardio","Cardio","Browse cardio exercises",true),new LinearLayout.LayoutParams(dp(178),WRAP));append(body,centered,11);
         if(groups.length()==0){append(body,text("The reference could not be loaded.",15,MUTED,false),16);return;}
         for(int i=0;i<groups.length();i+=2){
             LinearLayout row=new LinearLayout(this);
@@ -102,18 +113,46 @@ public final class MuscleBrowserActivity extends Activity {
                 JSONObject group=groups.optJSONObject(k);
                 if(group==null){row.addView(new View(this),lp);continue;}
                 String id=group.optString("id");
-                Button tile=button(group.optString("name")+"\n"+group.optString("description"));
-                tile.setGravity(Gravity.CENTER);tile.setTextSize(14);tile.setMinimumHeight(dp(136));
-                tile.setContentDescription(group.optString("name")+". "+group.optString("description")+". Open exercises.");
-                BodyMap map=new BodyMap(id);
-                map.setBounds(0,0,dp(55),dp(73));tile.setCompoundDrawables(null,map,null,null);
-                tile.setCompoundDrawablePadding(dp(6));
-                tile.setOnClickListener(v->{catalogScroll=scroll.getScrollY();selected=id;showScreen();});
-                row.addView(tile,lp);
+                row.addView(tile(id,group.optString("name"),group.optString("description"),false),lp);
             }
             append(body,row,9);
         }
         append(body,text("Form photo source: Free Exercise DB (Unlicense).",12,MUTED,false),18);
+    }
+    private LinearLayout tile(String id,String name,String desc,boolean cardio){
+        LinearLayout tile=stack();tile.setPadding(dp(7),dp(8),dp(7),dp(9));
+        tile.setBackground(new RippleDrawable(ColorStateList.valueOf(0x55ffdb36),pill(0xff101010),null));
+        tile.setContentDescription(name+". "+desc+". Open exercises.");
+        tile.setFocusable(true);
+        tile.setOnClickListener(v->{catalogScroll=scroll.getScrollY();selected=id;showScreen();});
+        ImageView art=new ImageView(this);art.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        for(String extension:new String[]{".webp",".png"}){
+            try(InputStream in=getAssets().open("muscle-anatomy/"+id+extension)){
+                Bitmap image=BitmapFactory.decodeStream(in);
+                if(image!=null){art.setImageBitmap(image);break;}
+            }catch(Exception ignored){}
+        }
+        if(art.getDrawable()==null&&!cardio)art.setImageDrawable(new BodyMap(id));
+        art.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        tile.addView(art,new LinearLayout.LayoutParams(MATCH,dp(cardio?90:100)));
+        TextView label=text(name,16,cardio?ACCENT:INK,true);label.setGravity(Gravity.CENTER);
+        label.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        append(tile,label,3);return tile;
+    }
+    private void showCardio(){
+        title("TRAINING REFERENCE","Cardio","Reference only. Browsing does not change your daily cardio or log.");
+        String[][] moves={
+            {"Incline treadmill walk","Start at an easy pace. Keep your posture tall and lower the incline if you need to hold the rails."},
+            {"Stationary bike","Set the saddle so your knee remains slightly bent at the bottom of each pedal stroke."},
+            {"Rowing machine","Drive with legs, then torso, then arms. Reverse the sequence as you return."},
+            {"Elliptical","Stand upright, keep both feet planted, and use an easy resistance until the motion feels smooth."},
+            {"Stair climber","Use steady steps and avoid leaning heavily on the rails."},
+            {"Brisk walk","Choose a pace you can maintain and a route suited to you."}};
+        for(String[] move:moves){
+            LinearLayout item=stack();item.setPadding(dp(13),dp(12),dp(13),dp(12));item.setBackground(pill(PANEL));
+            append(item,text(move[0],19,INK,true),0);append(item,text(move[1],14,MUTED,false),5);
+            append(body,item,10);
+        }
     }
     private void showExercises(JSONObject group){
         String name=group.optString("name");
@@ -196,7 +235,7 @@ public final class MuscleBrowserActivity extends Activity {
         Button b=new Button(this);b.setText(value);b.setTextColor(INK);b.setAllCaps(false);
         b.setTextSize(14);b.setLetterSpacing(0);b.setPadding(dp(10),dp(8),dp(10),dp(8));
         b.setMinWidth(0);b.setMinimumWidth(0);b.setMinHeight(dp(48));b.setMinimumHeight(dp(48));
-        b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x55cbf77b),pill(TINT),null));
+        b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x55ffdb36),pill(TINT),null));
         return b;
     }
     private GradientDrawable pill(int color){

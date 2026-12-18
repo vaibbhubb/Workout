@@ -44,6 +44,50 @@ public final class SyncChecks {
         m.workout(date,"Squat",3,6,40.0);m.workout(date,"Squat",1,2,60.0);
         same(m.trainingDays.size(),1);same(m.sets,4);same(m.bestWeight.get("Squat"),60.0);same(m.weightVolume,840.0);
         m.sleep(date,7.5);same(m.sleepHours,7.5);
+        Path app=Path.of("android/app/assets");
+        if(!Files.exists(app))app=Path.of("app/assets");
+        TrainingCards.Catalog cards=new TrainingCards.Catalog(
+            new JSONObject(Files.readString(app.resolve("routine.json"))),
+            new JSONObject(Files.readString(app.resolve("muscle_catalog.json"))));
+        for(int day=0;day<6;day++){
+            same(cards.days.get(day).size(),4);
+            for(String initial:cards.days.get(day)){
+                java.util.List<TrainingCards.Exercise> options=cards.choices(initial);
+                assert_(options.size()>1);
+                for(TrainingCards.Exercise pick:options){
+                    assert_(Files.isRegularFile(app.resolve(pick.first)));
+                    assert_(Files.isRegularFile(app.resolve(pick.second)));
+                    same(pick.group,cards.all.get(initial).group);
+                }
+            }
+        }
+        same(cards.days.get(6).size(),0);
+        same(cards.days.get(0),java.util.Arrays.asList("Wide-Grip Lat Pulldown","Seated Cable Row","Rope Face Pulls","Standing Dumbbell Curl"));
+        same(cards.days.get(1).get(0),"Flat Barbell Bench Press");
+        same(TrainingCards.heading(0,new JSONObject().put("dayTitle","Tuesday — Pull A")),"Pull day");
+        same(TrainingCards.heading(1,new JSONObject().put("dayTitle","Monday — Push A")),"Push day");
+        same(TrainingCards.focus(0,new JSONObject().put("focus","Back Width & Biceps + Cycling Intervals")),"Back Width & Biceps");
+        same(TrainingCards.focus(1,new JSONObject().put("focus","Heavy Chest & Triceps + Abs & Incline Walk")),"Heavy Chest & Triceps");
+        TrainingCards draft=new TrainingCards(date,cards.days.get(1),null,cards);
+        TrainingCards.Card first=draft.cards.get(0),second=draft.cards.get(1);
+        first.sets=3;first.reps="37";first.kg="20";
+        second.sets=2;second.reps="18";
+        assert_(!draft.replace(0,cards.all.get("Dumbbell lateral raise"),cards));
+        assert_(!draft.replace(0,cards.all.get(second.name),cards));
+        JSONObject aggregate=draft.records().getJSONObject(0);
+        same(aggregate.getInt("totalReps"),37);assert_(!aggregate.has("reps"));
+        JSONObject fromCloud=SyncRecords.decode(SyncRecords.encode(new JSONArray().put(aggregate))).getJSONObject(0);
+        same(fromCloud.getInt("totalReps"),37);assert_(!fromCloud.has("reps"));
+        same(TrainingCards.totalReps(fromCloud),37);same(TrainingCards.totalReps(workout),32);
+        ProgressMetrics combined=new ProgressMetrics(date,1);
+        combined.workoutTotal(date,"Bench",3,37,20.0);
+        same(combined.weightVolume,740.0);
+        TrainingCards restoredCards=new TrainingCards(date,cards.days.get(1),draft.encode(),cards);
+        same(restoredCards.cards.get(0).reps,"37");
+        assert_(draft.replace(0,cards.all.get("Push-up"),cards));
+        same(draft.cards.get(0).sets,0);same(draft.cards.get(0).reps,"");same(draft.cards.get(0).kg,"");
+        same(draft.cards.get(1).reps,"18");same(draft.records().length(),1);
+        same(draft.records().getJSONObject(0).getString("title"),second.name);
         JSONObject cardio=item("cardio_fixture","exercise",NEWER).put("title","No cardio")
             .put("activityType","cardio").put("cardioMinutes",0).put("intensity","easy");
         JSONArray cardioEncoded=SyncRecords.encode(new JSONArray().put(cardio));

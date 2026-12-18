@@ -13,7 +13,7 @@ if ! command -v javac >/dev/null; then
   echo "05cc22a24e7982970f63a405fc6c820bc80b806f27f3c5a6236fc475f8f7152b  $build/toolchain/ecj.jar" | sha256sum -c
   compiler=(java -jar "$build/toolchain/ecj.jar" -11)
 fi
-"${compiler[@]}" -encoding UTF-8 -cp "$jar" -d "$build/check" android/app/src/in/vaibbhubb/workout/{InputValues,SyncRecords,ProgressMetrics,DailyTrends,SessionPlan,SessionCatalog,DailyExerciseChoices,PhotoConsent,EndpointConfig}.java android/tests/*.java
+"${compiler[@]}" -encoding UTF-8 -cp "$jar" -d "$build/check" android/app/src/in/vaibbhubb/workout/{InputValues,SyncRecords,ProgressMetrics,DailyTrends,SessionPlan,SessionCatalog,DailyExerciseChoices,TrainingCards,PhotoConsent,EndpointConfig}.java android/tests/*.java
 export WORKOUT_TEST_CLASSES="$PWD/$build/check:$PWD/$jar"
 for test in LogicChecks SyncChecks PhotoConsentChecks; do
   java -cp "$WORKOUT_TEST_CLASSES" in.vaibbhubb.workout."$test"

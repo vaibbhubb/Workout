@@ -53,9 +53,9 @@ if [[ ! -f "$jsonjar" ]]; then
 fi
 echo "3ea61b2a06e31edf1c91134fe9106b0ebb16628be169f3db75bc7a2b06b45796  $jsonjar" | sha256sum -c
 if command -v javac >/dev/null; then
-  javac -encoding UTF-8 -classpath "$jsonjar" -d build/tests app/src/in/vaibbhubb/workout/{InputValues,SyncRecords,ProgressMetrics,DailyTrends,SessionPlan,SessionCatalog,DailyExerciseChoices,PhotoConsent,EndpointConfig}.java tests/SyncChecks.java tests/PhotoConsentChecks.java
+  javac -encoding UTF-8 -classpath "$jsonjar" -d build/tests app/src/in/vaibbhubb/workout/{InputValues,SyncRecords,ProgressMetrics,DailyTrends,SessionPlan,SessionCatalog,DailyExerciseChoices,TrainingCards,PhotoConsent,EndpointConfig}.java tests/SyncChecks.java tests/PhotoConsentChecks.java
 else
-  java -jar build/toolchain/ecj.jar -11 -encoding UTF-8 -classpath "$jsonjar" -d build/tests app/src/in/vaibbhubb/workout/{InputValues,SyncRecords,ProgressMetrics,DailyTrends,SessionPlan,SessionCatalog,DailyExerciseChoices,PhotoConsent,EndpointConfig}.java tests/SyncChecks.java tests/PhotoConsentChecks.java
+  java -jar build/toolchain/ecj.jar -11 -encoding UTF-8 -classpath "$jsonjar" -d build/tests app/src/in/vaibbhubb/workout/{InputValues,SyncRecords,ProgressMetrics,DailyTrends,SessionPlan,SessionCatalog,DailyExerciseChoices,TrainingCards,PhotoConsent,EndpointConfig}.java tests/SyncChecks.java tests/PhotoConsentChecks.java
 fi
 java -cp "build/tests:$jsonjar" in.vaibbhubb.workout.SyncChecks
 
