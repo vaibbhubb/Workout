@@ -4,16 +4,16 @@
 
 | Get the app | Visit the website | Read the workout guide |
 | :--- | :--- | :--- |
-| **[Download the Android APK](https://github.com/vaibbhubb/Workout/releases/download/v1.6.0/Workout-1.6.0.apk)** | **[Open workout.vaibbhubb.in](https://workout.vaibbhubb.in/)** | **[Open the public workout guide](https://vaibbhubb.in/w/)** |
-| Android 8.0+. [Release and install instructions](https://github.com/vaibbhubb/Workout/releases/tag/v1.6.0). | Private dashboard. An access token is required to see logs. | No sign-in. See the training plan and exercise guides. |
+| **[Download the Android APK](https://github.com/vaibbhubb/Workout/releases/download/v1.7.0/Workout-1.7.0.apk)** | **[Open workout.vaibbhubb.in](https://workout.vaibbhubb.in/)** | **[Open the public workout guide](https://vaibbhubb.in/w/)** |
+| Android 8.0+. [Release and install instructions](https://github.com/vaibbhubb/Workout/releases/tag/v1.7.0). | Private dashboard. An access token is required to see logs. | No sign-in. See the training plan and exercise guides. |
 
 ## See it in action
 
-| Plan a workout | Log a meal | See your progress |
+| Browse by muscles | See saved sets and reps | Log a meal |
 | :---: | :---: | :---: |
-| [<img src="docs/screenshots/training.png" width="230" alt="Workout training plan with exercise guides and a Log exercise button">](docs/screenshots/training.png) | [<img src="docs/screenshots/meals.png" width="230" alt="Meal log with a camera option and fields for calories and protein">](docs/screenshots/meals.png) | [<img src="docs/screenshots/progress.png" width="230" alt="Seven-day strength progress chart using sample data">](docs/screenshots/progress.png) |
+| [<img src="docs/screenshots/muscles-170.png" width="230" alt="Workout 1.7 muscle grid with highlighted anatomy and Cardio">](docs/screenshots/muscles-170.png) | [<img src="docs/screenshots/history-170.png" width="230" alt="Workout 1.7 History with sample total reps">](docs/screenshots/history-170.png) | [<img src="docs/screenshots/meals.png" width="230" alt="Meal log with a camera option and calorie and protein fields">](docs/screenshots/meals.png) |
 
-*Tap any screenshot to enlarge it. The progress chart uses sample data.*
+*Tap any screenshot to enlarge it. The History example uses sample data; the meal screenshot is from an earlier version.*
 
 The app works without a website token for local logging. If you're updating Workout, install the new APK over the old one so you don't lose unsynced entries.
 
@@ -30,13 +30,13 @@ The app works without a website token for local logging. If you're updating Work
 
 ## Recording a session
 
-In Plan gym session, add exercises, enter reps and optional kilograms on each row, then check completed sets. **Save checked sets** commits them to History. A draft belongs to its selected date on the phone. Changing screens does not publish it.
+Open **Workout** for four illustrated exercise cards on each training day. Scroll down for the next card. Swipe across the photos (or tap the arrows) to swap only that card. Tap a star to set the number of completed sets, enter the total reps and optional weight, then tap **Save workout**. Only completed cards are saved, and switching screens does not sync your draft.
 
-Each newly saved set has its own record. Two sets of 10 and 12 at 20 kg total 440 kg of volume. Existing uniform multi-set entries remain readable. Editing an older grouped entry in the Android form splits it into individual sets on save.
+New entries store the total reps you entered; older entries keep their original per-set details. For example, 10 + 12 + 15 reps gives 37 total reps. At 25 kg, that is 925 kg of recorded volume.
 
 ## Sync and recovery
 
-Enable Private website & cloud sync with the HTTPS origin and the personal access token. History shows phone-only mode or the most recent sync result. In Android 1.5.1 and later, only History → Sync now exchanges logs. Web clients use Refresh log. There is no continuous background connection.
+Open **Settings** to set up your private HTTPS website and personal access token. Only **Settings → Sync now** exchanges Android logs. **History & Progress** is below it. Saves stay on your phone until you sync. On the website, choose **Refresh log** to pull updates.
 
 Android reads the remote collection, uploads pending changes in batches of 30 and checks the returned versions. Newer UTC timestamps win per ID. Deletion markers suppress stale copies. Correct device clocks matter. If records appear missing, check the selected date, drafts, History and connection status before editing. Keep app storage intact. Reinstalling after uninstall can lose unsynced records.
 
@@ -66,6 +66,7 @@ This repository contains source code only. Keep your own journal database privat
 
 ## Release history
 
+- 1.7.0 adds four stacked, swipeable exercise cards, star-based set logging, illustrated muscle browsing, and manual sync under Settings.
 - 1.6.0 shows 12 exercise choices per training day and adds the offline illustrated Browse by muscles guide.
 - 1.5.1 keeps saves local until Sync now. Optional camera estimates are independent of log sync.
 - 1.5.0 adds per-set entry, upload confirmation, clearer draft status, printable ASCII passphrases and a compact dashboard with cloud counts.
